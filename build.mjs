@@ -46,7 +46,7 @@ function readPrayer(file, god, types) {
   const lyrics_en = typed ? en.join('\n\n') : transliterate(lyrics_hi, ['Sanskrit', 'Prakrit'].includes(language));
   return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', language, youtube, lyrics_hi, lyrics_en,
     meaning: cut < 0 ? '' : rest.slice(cut + 1).join('\n\n'), god, type,
-    god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, type_id: type.slug, type_hi: type.hi, type_en: type.en };
+    god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, type_id: type.slug, type_hi: type.hi, type_en: type.en };
 }
 
 export function build(out = path.join(ROOT, 'dist')) {
@@ -55,6 +55,11 @@ export function build(out = path.join(ROOT, 'dist')) {
   for (const c of [...site.gods, ...site.types]) c.id = c.slug;
   for (const d of fs.readdirSync(path.join(ROOT, 'content'), { withFileTypes: true }))
     if (d.isDirectory() && !site.gods.some(g => g.slug === d.name)) throw new Error(`content/${d.name}: add this god to content/site.json first.`);
+  // The god's small picture: content/<god>/icon.webp, .png or .jpg
+  for (const g of site.gods) {
+    const file = ['webp', 'png', 'jpg', 'jpeg'].map(x => `icon.${x}`).find(f => fs.existsSync(path.join(ROOT, 'content', g.slug, f)));
+    if (file) { g.file = `content/${g.slug}/${file}`; g.icon = `/assets/gods/${g.slug}${path.extname(file)}`; }
+  }
   const items = site.gods.flatMap(g => {
     const dir = path.join(ROOT, 'content', g.slug);
     return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.txt')).map(f => readPrayer(f, g, site.types)) : [];
@@ -93,13 +98,14 @@ export function build(out = path.join(ROOT, 'dist')) {
   }
   write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));
   write('/index.json', JSON.stringify({
-    items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, y: i.type_hi, a: !!i.youtube,
+    items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: !!i.youtube,
       x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en, i.meaning].join(' ').replace(/\s+/g, ' ') })),
     pujas: pujas.map(p => [`/puja/${p.slug}/`, ...p.list.map(i => v.pujaUrl(p, i))]),
   }));
   write('/robots.txt', `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
   if (base) write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);
   fs.cpSync(path.join(ROOT, 'assets'), path.join(tmp, 'assets'), { recursive: true });
+  for (const g of gods) if (g.icon) fs.cpSync(path.join(ROOT, g.file), path.join(tmp, g.icon));
   for (const f of ['sw.js', 'manifest.webmanifest']) fs.renameSync(path.join(tmp, 'assets', f), path.join(tmp, f));
   fs.rmSync(out, { recursive: true, force: true });
   fs.renameSync(tmp, out);

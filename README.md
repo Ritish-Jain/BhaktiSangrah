@@ -41,6 +41,20 @@ If something in the file is wrong, the website stays as it was, and the Vercel b
 These are in `content/site.json`. To add a god, add a line there and make a folder in `content` with the same `slug`.
 The order there is the order on the website.
 
+The small round picture of a god is `content/<god>/icon.webp` (`icon.png` or `icon.jpg` also work). To change it, put a
+square picture there, about 150 × 150 pixels, and remove the old one. With no picture, the first letter of the name is shown.
+
+The pictures are cut from old prints on Wikimedia Commons that are marked public domain there:
+- Ganesh: [Ravi Varma Press, c. 1910](https://commons.wikimedia.org/wiki/File:Ganesh_himself_has_two_wives,_Riddhi_and_Siddhi,_as_in_this_domestic_pose_from_the_Ravi_Varma_Press,_c.1910.jpg)
+- Ram: [Ramapanchayan, Raja Ravi Varma](https://commons.wikimedia.org/wiki/File:Ramapanchayan,_Raja_Ravi_Varma_%28Lithograph%29.jpg)
+- Hanuman: [Ravi Varma Press, 1910s](https://commons.wikimedia.org/wiki/File:Hanuman_fetches_the_herb-bearing_mountain,_in_a_print_from_the_Ravi_Varma_Press,_1910%27s.jpg)
+- Krishna: [Introducing Radha to Krishna, Raja Ravi Varma](https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma,_Introducing_Radha_to_Krishna.jpg)
+- Shiv: [Shiva Parvati Ganesha](https://commons.wikimedia.org/wiki/File:Shiva_Parvati_Ganesha.jpg)
+- Durga: [Durga, Raja Ravi Varma](https://commons.wikimedia.org/wiki/File:Durga_by_Raja_Ravi_Varma.jpg)
+- Lakshmi: [Lakshmi, Ravi Varma Press](https://commons.wikimedia.org/wiki/File:Lakshmi,_by_Raja_Ravi_Varma_and_Ravi_Varma_Press,_1930s.jpg)
+- Vishnu: [Garuda Vahan Vishnu, Ravi Varma studio, c. 1910s](https://commons.wikimedia.org/wiki/File:%22Garuda_Vahan_Vishnu,%22_from_the_Ravi_Varma_studio,_c.1910%27s_Source-_ebay,_Oct._2009.jpg)
+- Mahavir: [Shri Mahavira Swami](https://commons.wikimedia.org/wiki/File:Shri_Mahavira_Swami.jpg)
+
 ## See it on your computer first
 
 Needs Node.js 22 or newer. There is nothing to install.

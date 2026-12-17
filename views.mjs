@@ -53,14 +53,16 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}`}
 `;
 }
 
-const row = (i, tag, href) => `<li><a href="${href || itemUrl(i)}"><span class="emblem" style="--god:${esc(i.color)}" aria-hidden="true">${esc(initial(i.god_hi))}</span>
+// The god's picture, or the first letter of the name when there is no picture
+const emblem = (name, color, icon) => `<span class="emblem" style="--god:${esc(color)}" aria-hidden="true">${icon ? `<img src="${esc(icon)}" alt="" width="46" height="46">` : esc(initial(name))}</span>`;
+const row = (i, tag, href) => `<li><a href="${href || itemUrl(i)}">${emblem(i.god_hi, i.color, i.icon)}
 <span class="names"><span class="t-hi">${esc(i.title_hi)}</span><span class="t-en" lang="en">${esc(i.title_en)}</span></span><span class="tag">${esc(tag)}${i.youtube ? ' <span title="Video">♪</span>' : ''}</span></a></li>`;
 const list = (items, tag = i => i.type_hi) => `<ul class="list">${items.map(i => row(i, tag(i))).join('')}</ul>`;
 const heading = (hi, en) => `<h2>${esc(hi)} <span lang="en">${esc(en)}</span></h2>`;
 const top = (hi, en, extra = '') => `<div class="top wrap"><h1>${esc(hi)}</h1><p lang="en">${esc(en)}</p>${extra}</div>`;
 const searchBox = '<input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="खोजें Search" placeholder="Search aarti, bhajan, mantra…">';
 const typeLinks = types => `<ul class="types">${types.map(t => `<li><a href="/${t.slug}/">${esc(t.hi)} <span lang="en">${esc(t.en)}</span></a></li>`).join('')}<li><a href="/saved/">पसंदीदा <span lang="en">Favourites</span></a></li></ul>`;
-const godLinks = gods => `<ul class="gods">${gods.map(g => `<li><a href="/${g.slug}/"><span class="emblem" style="--god:${esc(g.color)}" aria-hidden="true">${esc(initial(g.hi))}</span><span class="names"><span class="t-hi">${esc(g.hi)}</span><span class="t-en" lang="en">${esc(g.en)}</span></span></a></li>`).join('')}</ul>`;
+const godLinks = gods => `<ul class="gods">${gods.map(g => `<li><a href="/${g.slug}/">${emblem(g.hi, g.color, g.icon)}<span class="names"><span class="t-hi">${esc(g.hi)}</span><span class="t-en" lang="en">${esc(g.en)}</span></span></a></li>`).join('')}</ul>`;
 
 export const home = ({ gods, types, daily }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
 <section id="results" class="wrap" aria-live="polite" hidden></section>
@@ -79,7 +81,7 @@ ${types.map(t => `<section class="wrap">${heading(t.hi, t.en)}${list(items.filte
 export const category = (cat, groups, items) => {
   const own = cat.kind === 'god' ? 'god_id' : 'type_id', by = cat.kind === 'god' ? 'type_id' : 'god_id';
   const mine = items.filter(i => i[own] === cat.id);
-  return top(cat.hi, cat.en) + (mine.length ? groups.filter(g => mine.some(i => i[by] === g.id))
+  return (cat.kind === 'god' ? `<div class="top wrap godtop">${emblem(cat.hi, cat.color, cat.icon)}<div><h1>${esc(cat.hi)}</h1><p lang="en">${esc(cat.en)}</p></div></div>` : top(cat.hi, cat.en)) + (mine.length ? groups.filter(g => mine.some(i => i[by] === g.id))
     .map(g => `<section class="wrap">${heading(g.hi, g.en)}${list(mine.filter(i => i[by] === g.id), () => '')}</section>`).join('')
     : '<section class="wrap"><p class="empty">जल्द आ रहा है। <span lang="en">Nothing here yet.</span></p></section>');
 };

@@ -26,7 +26,8 @@ const list = items => {
   const ul = el('ul', 'list');
   for (const i of items) {
     const a = el('a'); a.href = i.u;
-    const em = el('span', 'emblem', i.m); em.style.setProperty('--god', i.c); em.setAttribute('aria-hidden', 'true');
+    const em = el('span', 'emblem', i.p ? '' : i.m); em.style.setProperty('--god', i.c); em.setAttribute('aria-hidden', 'true');
+    if (i.p) { const img = el('img'); img.src = i.p; img.alt = ''; img.width = img.height = 46; em.append(img); }
     const n = el('span', 'names'); n.append(el('span', 't-hi', i.h), el('span', 't-en', i.e));
     a.append(em, n, el('span', 'tag', i.y + (i.a ? ' ♪' : '')));
     const li = el('li'); li.append(a); ul.append(li);
@@ -164,6 +165,7 @@ if (lyrics) {
 }
 
 // Offline copies (needs https, or localhost)
+const icons = async () => [...new Set((await index()).items.map(i => i.p).filter(Boolean))];
 const keep = async urls => {
   const c = await caches.open(bhakti.CACHE); let n = 0;
   for (const u of urls) { const r = await fetch(u); if (r.ok && !r.redirected) { await c.put(u, r); n++; } }
@@ -172,7 +174,7 @@ const keep = async urls => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
   navigator.serviceWorker.ready.then(async () => {
-    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/puja/', '/settings/', '/offline/', '/index.json'];
+    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/puja/', '/settings/', '/offline/', '/index.json', ...await icons()];
     if (lyrics?.dataset.id) want.push(location.pathname);
     const have = await Promise.all(want.map(u => c.match(u)));
     await keep(want.filter((_, i) => !have[i]));
@@ -186,7 +188,7 @@ saveAll?.addEventListener('click', async () => {
   try {
     const { items, pujas } = await index();
     const n = await keep(items.map(i => i.u));
-    await keep(['/', '/library/', '/saved/', '/puja/', '/settings/', '/index.json', ...pujas.flatMap(p => p)]);
+    await keep(['/', '/library/', '/saved/', '/puja/', '/settings/', '/index.json', ...pujas.flatMap(p => p), ...await icons()]);
     out.textContent = `${n} prayers can now be read without internet on this device.`;
   } catch { out.textContent = 'Could not save everything. Check the internet connection and try again.'; }
   saveAll.disabled = false;
