@@ -82,7 +82,10 @@ const putList = (id, v) => {
     await keep(urls.filter((_, n) => !have[n]));
   }).catch(() => {});
 };
-const toggled = (l, id) => ({ name: l.name, items: l.items.includes(id) ? l.items.filter(x => x !== id) : [...l.items, id] });
+const toggled = (l, id) => {
+  const { name, items } = lists().find(x => x.id === l.id) || l; // the newest copy, so quick taps are all kept
+  return { name, items: items.includes(id) ? items.filter(x => x !== id) : [...items, id] };
+};
 const here = new URLSearchParams(location.search).get('list');
 $$('[data-lists]').forEach(ul => painters.push(async () => {
   const known = new Set((await index()).items.map(i => i.id)), all = lists();
