@@ -17,6 +17,7 @@ const I = {
   heart: ic('<path d="M12 20C6 15.700 3 12.700 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.700-3 6.700-9 11z"/>'),
   puja: ic('<path d="M12 3c2.500 3 3.500 4.700 3.500 6.500a3.500 3.500 0 0 1-7 0C8.500 7.700 9.500 6 12 3zM3 15h18c-1 4-4.500 6-9 6s-8-2-9-6z"/>'),
   full: ic('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
+  add: ic('<path d="M4 6h16M4 12h9M4 18h9M18 13v8M14 17h8"/>'),
   gear: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
 };
 
@@ -67,7 +68,8 @@ const godLinks = gods => `<ul class="gods">${gods.map(g => `<li><a href="/${g.sl
 export const home = ({ gods, types, daily }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
 <section id="results" class="wrap" aria-live="polite" hidden></section>
 <div id="browse">
-${daily ? `<div class="wrap"><a class="daily" href="${daily.href}"><span class="flame">${I.puja}</span><span><strong>दैनिक पूजा शुरू करें</strong><span lang="en">Start daily puja · ${daily.n} ${daily.n === 1 ? 'prayer' : 'prayers'}</span></span></a><p class="under"><a href="/puja/">सभी पूजा क्रम <span lang="en">All puja sequences</span></a></p></div>` : ''}
+${daily ? `<div class="wrap"><a class="daily" href="${daily.href}"><span class="flame">${I.puja}</span><span><strong>दैनिक पूजा शुरू करें</strong><span lang="en">Start daily puja · ${daily.n} ${daily.n === 1 ? 'prayer' : 'prayers'}</span></span></a></div>` : ''}
+<section class="wrap mine">${heading('मेरी सूची', 'My lists')}<ul class="list" data-lists></ul><p class="links"><a href="/puja/#newlist">+ नई सूची बनाएँ <span lang="en">Make a list</span></a></p></section>
 <section class="wrap" id="recent" hidden>${heading('हाल में पढ़ा', 'Recently read')}<div></div></section>
 <section class="wrap">${heading('संग्रह', 'Library')}${typeLinks(types)}</section>
 <section class="wrap">${heading('देवी-देवता', 'By god')}${godLinks(gods)}</section>
@@ -98,13 +100,15 @@ const verses = text => text.trim().split(/\n\s*\n/).map(b => {
   return heads.map(h => `<h3>${esc(h.replace(/^#+\s*/, ''))}</h3>`).join('') + (rest.length ? `<p>${rest.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : '');
 }).join('\n');
 
+const newList = `<form class="newlist" id="newlist"><label for="newname">नई सूची का नाम <span lang="en">Name of the new list</span></label><div><input id="newname" maxlength="40" required autocomplete="off" placeholder="जैसे: सुबह की पूजा"><button class="btn plain">बनाएँ <span lang="en">Make</span></button></div></form>`;
+
 export const reader = (i, { prev, next, seq } = {}) => {
   const label = LANG_LABEL[i.language] || LANG_LABEL.Hindi;
   const views = [...(i.lyrics_hi ? [['hi', label]] : []), ...(i.lyrics_en ? [['en', 'English']] : []), ...(i.meaning ? [['meaning', 'Meaning']] : [])];
   const url = x => seq ? pujaUrl(seq, x) : itemUrl(x);
   const step = (x, cls, hi, en) => x ? `<a class="${cls}" href="${url(x)}"><small>${hi} <span lang="en">${en}</span></small>${esc(x.title_hi)}</a>` : '';
   return `<div class="top wrap title"><div class="line"><a class="back" href="${seq ? `/puja/${seq.slug}/` : `/${i.god_slug}/`}">${esc(seq ? `${seq.hi} ${seq.at}/${seq.of}` : i.god_hi)}</a>
-<span class="icons"><button id="fav" class="icon" aria-pressed="false" aria-label="पसंदीदा Favourite" title="Favourite">${I.heart}</button></span></div>
+<span class="icons"><button id="addto" class="icon" aria-haspopup="dialog" aria-label="सूची में जोड़ें Add to a list" title="Add to a list">${I.add}</button><button id="fav" class="icon" aria-pressed="false" aria-label="पसंदीदा Favourite" title="Favourite">${I.heart}</button></span></div>
 <h1>${esc(i.title_hi)}</h1><p lang="en">${esc(i.title_en)}${i.author ? ` · ${esc(i.author)}` : ''}</p>
 <button id="resume" class="btn" hidden>जहाँ छोड़ा था वहीं से पढ़ें <span lang="en">Continue</span></button></div>
 <div class="wrap tools">
@@ -122,6 +126,9 @@ ${i.youtube ? `<section class="wrap audio" id="listen">${heading('सुने�
 ${seq && !next ? '<p class="done">पूजा सम्पन्न हुई 🙏 <span lang="en">Your puja is complete.</span></p>' : ''}</nav>
 <p class="wrap links"><a href="${seq ? '/puja/' : '/library/'}">${seq ? 'All puja sequences' : 'Back to library'}</a><a id="wa" target="_blank" rel="noopener" href="https://wa.me/" data-path="${itemUrl(i)}" data-title="${esc(`${i.title_hi} | ${i.title_en}`)}">Share on WhatsApp</a></p>
 </div>
+<dialog id="listbox" aria-labelledby="listbox-h"><h2 id="listbox-h">सूची में जोड़ें <span lang="en">Add to a list</span></h2>
+<div id="listchoices"></div>${newList}
+<button type="button" class="btn" id="listclose">हो गया <span lang="en">Done</span></button></dialog>
 <div class="controls" role="group" aria-label="Reading controls"><div class="wrap">
 <button id="play" aria-pressed="false"><b aria-hidden="true">▶</b> <span>Auto-scroll</span></button>
 <span class="seg speed"><button data-step="speed" data-by="-1" aria-label="Slower">−</button><output data-show="speed" aria-label="Speed"></output><button data-step="speed" data-by="1" aria-label="Faster">+</button></span>
@@ -129,16 +136,26 @@ ${seq && !next ? '<p class="done">पूजा सम्पन्न हुई �
 };
 
 export const saved = () => `${top('पसंदीदा', 'Saved prayers')}<section class="wrap" id="savedlist"></section>`;
-export const pujas = ({ cols }) => `${top('पूजा क्रम', 'Puja sequences')}<section class="wrap">${cols.length ? `<ul class="list">${cols.map(c => `<li><a href="/puja/${c.slug}/"><span class="names"><span class="t-hi">${esc(c.hi)}</span><span class="t-en" lang="en">${c.list.length} ${c.list.length === 1 ? 'prayer' : 'prayers'}</span></span><span class="tag">${esc(c.en)}</span></a></li>`).join('')}</ul>` : '<p class="empty">No puja sequences yet.</p>'}</section>`;
+export const pujas = ({ cols }) => `${top('पूजा', 'Daily routine')}<section class="wrap">${heading('मेरी सूची', 'My lists')}<ul class="list" data-lists></ul>${newList}
+<p class="soft" lang="en">Your lists are kept on this device only.</p></section>
+<section class="wrap">${heading('तैयार पूजा क्रम', 'Ready-made')}${cols.length ? `<ul class="list">${cols.map(c => `<li><a href="/puja/${c.slug}/"><span class="names"><span class="t-hi">${esc(c.hi)}</span><span class="t-en" lang="en">${c.list.length} ${c.list.length === 1 ? 'prayer' : 'prayers'}</span></span><span class="tag">${esc(c.en)}</span></a></li>`).join('')}</ul>` : '<p class="empty">No puja sequences yet.</p>'}</section>`;
 export const puja = ({ col }) => `${top(col.hi, `${col.list.length} ${col.list.length === 1 ? 'prayer' : 'prayers'} in order`, col.list.length ? `<a class="btn" href="${pujaUrl(col, col.list[0])}">शुरू करें <span lang="en">Start</span></a>` : '')}
 <section class="wrap">${col.list.length ? `<ol class="list num">${col.list.map(i => row(i, i.type_hi, pujaUrl(col, i))).join('')}</ol>` : '<p class="empty">This sequence is empty.</p>'}
 <p class="links"><a href="/puja/">All puja sequences</a></p></section>`;
+
+export const myList = () => `<div id="mylist" hidden><div class="top wrap"><a class="back" href="/puja/">मेरी सूची</a><h1 id="listname"></h1><p id="listcount" lang="en"></p>
+<p class="acts"><a class="btn" id="startlist">शुरू करें <span lang="en">Start</span></a><button type="button" class="btn plain" id="editlist" aria-pressed="false"></button></p></div>
+<section class="wrap narrow" id="rename" hidden><label for="editname">सूची का नाम <span lang="en">Name of the list</span></label><input id="editname" maxlength="40" autocomplete="off"></section>
+<section class="wrap"><ol class="list num" id="listitems"></ol><p class="empty" id="listempty" hidden>अभी कोई पाठ नहीं है। <span lang="en">Nothing here yet. Add prayers below.</span></p></section>
+<section class="wrap" id="picker" hidden>${heading('पाठ जोड़ें', 'Add prayers')}<input id="pick" type="search" autocomplete="off" aria-label="खोजें Search" placeholder="Search aarti, bhajan, mantra…"><ul class="list" id="picklist"></ul>
+<p class="links"><button type="button" class="btn plain" id="dellist">सूची हटाएँ <span lang="en">Delete this list</span></button></p></section></div>
+<section class="wrap" id="nolist" hidden><p class="empty">यह सूची इस डिवाइस पर नहीं है। <span lang="en">This list is not on this device.</span></p><p class="links"><a href="/puja/">मेरी सूची <span lang="en">My lists</span></a></p></section>`;
 
 export const settings = () => `${top('सेटिंग', 'Settings')}
 <section class="wrap narrow"><h2>Reading</h2>${prefs()}
 <h2>Without internet</h2><p>Prayers you open are kept on this device by themselves. You can also keep all of them now. Videos always need internet.</p>
 <button class="btn" id="saveall">Save all prayers on this device</button><p id="saveall-note" class="soft" role="status"></p>
-<p class="soft">Favourites and settings are kept on this device only.</p></section>`;
+<p class="soft">Favourites, lists and settings are kept on this device only.</p></section>`;
 export const offline = () => `${top('इंटरनेट नहीं है', 'You are offline')}<section class="wrap"><p>यह पेज इस डिवाइस पर नहीं है। <span lang="en">This page is not saved on this device. These are:</span></p><div id="offlinelist"></div></section>`;
 export const notFound = () => `${top('पेज नहीं मिला', 'Page not found')}<section class="wrap"><p class="links"><a href="/">मुख्य पेज पर जाएँ <span lang="en">Go to the home page</span></a></p></section>`;
 

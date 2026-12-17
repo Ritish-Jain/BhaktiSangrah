@@ -13,7 +13,7 @@ const set = (group, key, v) => {
 };
 function merge(a, b) {
   const out = {};
-  for (const g of ['favs', 'recents', 'prefs']) {
+  for (const g of ['favs', 'recents', 'prefs', 'lists']) {
     out[g] = { ...a[g] };
     for (const [k, e] of Object.entries(b[g] || {})) if (!out[g][k] || e.t > out[g][k].t) out[g][k] = e;
   }
@@ -22,10 +22,10 @@ function merge(a, b) {
 // All prayers, for search, recently read and saved lists
 let indexP;
 const index = () => indexP ??= fetch('/index.json').then(r => { if (!r.ok || r.redirected) throw 0; return r.json(); }).catch(() => { indexP = undefined; return { items: [], pujas: [] }; });
-const list = items => {
+const list = (items, href = i => i.u) => {
   const ul = el('ul', 'list');
   for (const i of items) {
-    const a = el('a'); a.href = i.u;
+    const a = el('a'); a.href = href(i);
     const em = el('span', 'emblem', i.p ? '' : i.m); em.style.setProperty('--god', i.c); em.setAttribute('aria-hidden', 'true');
     if (i.p) { const img = el('img'); img.src = i.p; img.alt = ''; img.width = img.height = 46; em.append(img); }
     const n = el('span', 'names'); n.append(el('span', 't-hi', i.h), el('span', 't-en', i.e));
@@ -37,9 +37,9 @@ const list = items => {
 
 // Search titles, lyrics and tags. Spelling is loosened so "arti" finds "aarti" and "shree" finds "shri".
 const q = $('#q');
+const loosen = s => s.toLowerCase().normalize('NFC')
+  .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/w/g, 'v').replace(/ph/g, 'f').replace(/([a-z])\1+/g, '$1');
 if (q) {
-  const loosen = s => s.toLowerCase().normalize('NFC')
-    .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/w/g, 'v').replace(/ph/g, 'f').replace(/([a-z])\1+/g, '$1');
   let data;
   const search = async () => {
     data ??= (await index()).items.map(i => ({ ...i, t: loosen(`${i.h} ${i.e}`), x: loosen(i.x) }));
@@ -68,6 +68,80 @@ if (savedBox) painters.push(async () => {
   const items = Object.entries(state.favs).filter(([, e]) => e.v).sort((a, b) => b[1].t - a[1].t).map(([id]) => by.get(id)).filter(Boolean);
   savedBox.replaceChildren(items.length ? list(items) : el('p', 'empty', 'अभी कुछ नहीं है। Nothing saved yet. Open a prayer and tap the heart to keep it here.'));
 });
+
+// My lists: {name, items: [prayer ids in order]}. A deleted list is kept as null, so another open tab cannot bring it back.
+const lists = () => Object.entries(state.lists).filter(([, e]) => e.v).sort(([a], [b]) => a < b ? -1 : 1).map(([id, e]) => ({ id, ...e.v }));
+const listUrl = id => `/puja/my/?list=${id}`;
+const count = n => n === 1 ? '1 prayer' : `${n} prayers`;
+const putList = (id, v) => {
+  set('lists', id, v); repaint();
+  // Prayers in a list are also kept for reading without internet
+  if (v && window.caches) index().then(async d => {
+    const c = await caches.open(bhakti.CACHE), urls = d.items.filter(i => v.items.includes(i.id)).map(i => i.u);
+    const have = await Promise.all(urls.map(u => c.match(u)));
+    await keep(urls.filter((_, n) => !have[n]));
+  }).catch(() => {});
+};
+const toggled = (l, id) => ({ name: l.name, items: l.items.includes(id) ? l.items.filter(x => x !== id) : [...l.items, id] });
+const here = new URLSearchParams(location.search).get('list');
+$$('[data-lists]').forEach(ul => painters.push(async () => {
+  const known = new Set((await index()).items.map(i => i.id)), all = lists();
+  ul.replaceChildren(...all.map(l => {
+    const a = el('a'), n = el('span', 'names'), li = el('li'); a.href = listUrl(l.id);
+    n.append(el('span', 't-hi', l.name), el('span', 't-en', count(l.items.filter(i => known.has(i)).length)));
+    a.append(n, el('span', 'tag', '›')); li.append(a); return li;
+  }));
+  ul.hidden = !all.length;
+}));
+$('#newlist')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#newname').value.trim(), prayer = $('.lyrics')?.dataset.id;
+  if (!name) return;
+  const id = Date.now().toString(36);
+  putList(id, { name, items: prayer ? [prayer] : [] });
+  $('#newname').value = '';
+  if (!prayer) location.href = listUrl(id) + '#edit';
+});
+if ($('#mylist')) {
+  let editing = location.hash === '#edit';
+  const find = () => lists().find(l => l.id === here);
+  const btn = (text, label, key, run) => { const b = el('button', 'icon', text); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-label', label); b.addEventListener('click', run); return b; };
+  painters.push(async () => {
+    const { items } = await index(), l = find(), by = new Map(items.map(i => [i.id, i]));
+    $('#mylist').hidden = !l; $('#nolist').hidden = !!l;
+    if (!l) return;
+    const mine = l.items.map(i => by.get(i)).filter(Boolean), ids = mine.map(i => i.id), key = document.activeElement?.dataset.key;
+    document.title = l.name; $('#listname').textContent = l.name; $('#listcount').textContent = count(mine.length);
+    $('#startlist').hidden = editing || !mine.length;
+    if (mine.length) $('#startlist').href = `${mine[0].u}?list=${l.id}`;
+    $('#editlist').replaceChildren(editing ? 'हो गया ' : 'बदलें ', el('span', '', editing ? 'Done' : 'Edit'));
+    $('#editlist').setAttribute('aria-pressed', editing);
+    $('#rename').hidden = $('#picker').hidden = !editing; $('#listempty').hidden = !!mine.length;
+    if (document.activeElement !== $('#editname')) $('#editname').value = l.name;
+    const rows = [...list(mine, i => `${i.u}?list=${l.id}`).children];
+    const move = (n, by) => { const x = [...ids]; [x[n], x[n + by]] = [x[n + by], x[n]]; putList(l.id, { name: l.name, items: x }); };
+    if (editing) rows.forEach((li, n) => {
+      const i = mine[n], up = btn('↑', `${i.e}: move up`, `up ${i.id}`, () => move(n, -1)), down = btn('↓', `${i.e}: move down`, `down ${i.id}`, () => move(n, 1));
+      up.disabled = !n; down.disabled = n === mine.length - 1;
+      li.className = 'edit'; li.append(up, down, btn('✕', `${i.e}: remove`, `del ${i.id}`, () => putList(l.id, toggled(l, i.id))));
+    });
+    $('#listitems').replaceChildren(...rows);
+    if (editing) {
+      const words = loosen($('#pick').value).split(/\s+/).filter(Boolean);
+      $('#picklist').replaceChildren(...items.filter(i => !ids.includes(i.id) && words.every(w => loosen(`${i.h} ${i.e} ${i.x}`).includes(w))).map(i => {
+        const li = list([i]).firstChild, b = el('button', 'pickrow'); b.type = 'button'; b.dataset.key = `add ${i.id}`;
+        b.append(...li.firstChild.childNodes); b.lastChild.textContent = '+'; b.setAttribute('aria-label', `${i.h} ${i.e}: add`);
+        b.addEventListener('click', () => putList(l.id, toggled(l, i.id)));
+        li.replaceChildren(b); return li;
+      }));
+    }
+    if (key && document.activeElement === document.body) $(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+  });
+  $('#editlist').addEventListener('click', () => { editing = !editing; history.replaceState(null, '', listUrl(here) + (editing ? '#edit' : '')); repaint(); });
+  $('#editname').addEventListener('change', e => { const l = find(), name = e.target.value.trim(); if (l && name) putList(l.id, { name, items: l.items }); else if (l) e.target.value = l.name; });
+  $('#pick').addEventListener('input', repaint);
+  $('#dellist').addEventListener('click', () => { const l = find(); if (l && confirm(`"${l.name}"\nसूची हटाएँ? Delete this list?`)) { putList(l.id, null); location.href = '/puja/'; } });
+}
 
 // Settings controls, and text size and speed inside the reader
 const LIMITS = { size: [0.8, 2, 0.1, 1], lead: [1.4, 2.6, 0.2, 1.8], speed: [1, 10, 1, 3] };
@@ -129,6 +203,28 @@ if (lyrics) {
     }
   }
 
+  // Add to a list
+  const box = $('#listbox');
+  $('#addto').addEventListener('click', () => box.showModal());
+  $('#listclose').addEventListener('click', () => box.close());
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  painters.push(() => $('#listchoices').replaceChildren(...lists().map(l => {
+    const row = el('label', 'pref', ''), c = el('input'); c.type = 'checkbox'; c.checked = l.items.includes(id);
+    c.addEventListener('change', () => { putList(l.id, toggled(l, id)); $$('#listchoices input')[lists().findIndex(x => x.id === l.id)]?.focus(); });
+    row.append(el('span', '', l.name), c); return row;
+  })));
+
+  // Opened from a list: previous and next follow that list
+  const from = lists().find(l => l.id === here);
+  if (from?.items.includes(id)) index().then(({ items }) => {
+    const by = new Map(items.map(i => [i.id, i])), line = from.items.map(x => by.get(x)).filter(Boolean), at = line.findIndex(i => i.id === id);
+    if (at < 0) return;
+    const back = $('.back'); back.href = listUrl(from.id); back.textContent = `${from.name} ${at + 1}/${line.length}`;
+    const step = (i, cls, hi, en) => { const a = el('a', cls), s = el('small', '', hi + ' '); s.append(el('span', '', en)); a.href = `${i.u}?list=${from.id}`; a.append(s, i.h); return a; };
+    const end = el('p', 'done', 'पाठ सम्पन्न हुआ 🙏 '); end.append(el('span', '', 'Your list is complete.'));
+    $('.steps').replaceChildren(...(line[at - 1] ? [step(line[at - 1], 'prev', '← पिछला', 'Previous')] : []), line[at + 1] ? step(line[at + 1], 'next', 'अगला →', 'Next') : end);
+  });
+
   // Auto-scroll
   const play = $('#play');
   let on = false, prev, rest = 0;
@@ -174,7 +270,7 @@ const keep = async urls => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
   navigator.serviceWorker.ready.then(async () => {
-    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/puja/', '/settings/', '/offline/', '/index.json', ...await icons()];
+    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/puja/', '/puja/my/', '/settings/', '/offline/', '/index.json', ...await icons()];
     if (lyrics?.dataset.id) want.push(location.pathname);
     const have = await Promise.all(want.map(u => c.match(u)));
     await keep(want.filter((_, i) => !have[i]));
@@ -188,7 +284,7 @@ saveAll?.addEventListener('click', async () => {
   try {
     const { items, pujas } = await index();
     const n = await keep(items.map(i => i.u));
-    await keep(['/', '/library/', '/saved/', '/puja/', '/settings/', '/index.json', ...pujas.flatMap(p => p), ...await icons()]);
+    await keep(['/', '/library/', '/saved/', '/puja/', '/puja/my/', '/settings/', '/index.json', ...pujas.flatMap(p => p), ...await icons()]);
     out.textContent = `${n} prayers can now be read without internet on this device.`;
   } catch { out.textContent = 'Could not save everything. Check the internet connection and try again.'; }
   saveAll.disabled = false;
