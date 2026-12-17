@@ -318,10 +318,29 @@ if (lyrics) {
   player.addEventListener('ended', () => { if (speaking && tape) hush(true); });
   // Paused or started from the lock screen, earphones or a phone call
   player.addEventListener('pause', () => { if (speaking && tape && !player.ended) hush(); });
-  player.addEventListener('play', () => { if (!speaking && tape && parts.length) { stop(); paintSpeak(true); follow(); } });
+  player.addEventListener('play', () => { if (!speaking && tape && parts.length) { song?.pause(); stop(); paintSpeak(true); follow(); } });
+
+  // The sung recording, on the pages that have one. Only one of the two sounds plays at a time.
+  const song = $('#song');
+  if (song) {
+    const u = song.getAttribute('src'), say = text => { const p = $('#songnote'); p.textContent = text; p.hidden = !text; };
+    let copy = !window.caches;
+    if (window.caches) caches.open(bhakti.CACHE).then(c => c.match(u)).then(async r => {
+      if (!r) return;
+      const b = await r.blob(); copy = true;
+      if (song.paused && !song.currentTime) song.src = URL.createObjectURL(b);
+    }).catch(() => {});
+    song.addEventListener('play', () => {
+      hush(); say('');
+      if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: document.title.split(' | ')[0], artist: song.dataset.by });
+    });
+    // Someone who listens for a while gets a copy, to hear it later without internet
+    song.addEventListener('timeupdate', () => { if (!copy && song.currentTime > 15) { copy = true; keep([u]).catch(() => {}); } });
+    song.addEventListener('error', () => say('यह नहीं चल सका। This could not play. Please check the internet and open the page again.'));
+  }
 
   const startSpeaking = jump => {
-    stop(); say(''); utter = undefined; synth?.cancel();
+    song?.pause(); stop(); say(''); utter = undefined; synth?.cancel();
     if (!parts.length) { parts = collect(); part = 0; jump = true; }
     if (!parts.length) return;
     paintSpeak(true);

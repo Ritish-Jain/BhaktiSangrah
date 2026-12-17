@@ -86,3 +86,7 @@ More: [adding and editing prayers](GUIDE.md) · [requirements](REQUIREMENTS.md) 
 The prayers are traditional. Pictures of the gods are from old prints marked public domain on Wikimedia Commons, listed in the
 [guide](GUIDE.md#gods-and-types). Voice: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0). Fonts: Mukta and
 Tiro Devanagari Hindi. Videos are played from YouTube and belong to their channels.
+
+["Sita Ram" by Chantalananda](https://archive.org/details/jamendo-095018), on the Sita Ram Jaap page, is shared under
+[CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/): free to use with credit, not for commercial use. Only the file
+size was made smaller.

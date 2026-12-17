@@ -7,7 +7,7 @@ import * as v from './views.mjs';
 import { transliterate } from './translit.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube', 'note'];
+const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube', 'audio', 'note'];
 const INDIC = /[\u0900-\u0DFF]/;
 
 function readPrayer(file, god, types) {
@@ -27,6 +27,15 @@ function readPrayer(file, god, types) {
   if (!v.LANGUAGES.includes(language)) fail(`language "${language}" is not known. Use one of: ${v.LANGUAGES.join(', ')}.`);
   const youtube = (m.youtube || '').split(/[\s,]+/).filter(Boolean).map(v.youtubeId); // one link, or several with a space between
   if (youtube.includes('')) fail('a youtube link was not recognised. Copy the link of a single video, and leave a space between two links.');
+
+  // A recording we may share: "file in the same folder | title and singer | page it is from | licence | link of the licence"
+  let song = null;
+  if (m.audio) {
+    const [f, by, from, licence, terms] = m.audio.split('|').map(x => x.trim()), at = path.join(ROOT, 'content', god.slug, f);
+    if (!/^[a-z0-9-]+\.m4a$/.test(f) || !fs.existsSync(at)) fail(`audio: "${f}" is not an .m4a file in content/${god.slug}.`);
+    if (!by || !licence || ![from, terms].every(x => /^https:\/\//.test(x || ''))) fail('audio: write "file.m4a | title and singer | page it is from | licence | link of the licence".');
+    song = { file: at, u: `/voice/${god.slug}/${f.slice(0, -4)}.${createHash('sha1').update(fs.readFileSync(at)).digest('hex').slice(0, 8)}.m4a`, by, from, licence, terms };
+  }
 
   // After a line with only ---, everything is the meaning
   const cut = rest.findIndex(b => b.trim() === '---'), blocks = cut < 0 ? rest : rest.slice(0, cut);
@@ -53,7 +62,7 @@ function readPrayer(file, god, types) {
   const meaning = cut < 0 ? [] : rest.slice(cut + 1).map(b => b.trim()).filter(Boolean), lines = b => b.split('\n').filter(l => !l.startsWith('#'));
   const of = (hi.length ? hi : en).map(lines).filter(b => b.length), paired = of.length === meaning.length;
   if (meaning.length && !paired) console.warn(`Note: ${name} has ${of.length} verses and ${meaning.length} meanings, so the meanings are shown without the verses.`);
-  return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', note: pair(m.note), changes, language, youtube, lyrics_hi, lyrics_en,
+  return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', note: pair(m.note), changes, language, youtube, song, lyrics_hi, lyrics_en,
     meaning: meaning.map((m, n) => ({ verse: paired ? of[n] : [], lines: lines(m).map(l => ({ text: l.trim(), hi: INDIC.test(l) })) })), god, type,
     god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, type_id: type.slug, type_hi: type.hi, type_en: type.en };
 }
@@ -123,13 +132,13 @@ export function build(out = path.join(ROOT, 'dist')) {
     desc: `${i.title_en} lyrics in Hindi and English. ${i.lyrics_hi.split('\n').find(l => l && !l.startsWith('#')) || ''}`, body: v.reader(i, nav), ...extra });
   for (const i of items) {
     i.voice = readVoice(i);
-    for (const x of Object.values(i.voice)) { fs.mkdirSync(path.dirname(path.join(tmp, x.u)), { recursive: true }); fs.copyFileSync(x.file, path.join(tmp, x.u)); }
+    for (const x of [...Object.values(i.voice), ...(i.song ? [i.song] : [])]) { fs.mkdirSync(path.dirname(path.join(tmp, x.u)), { recursive: true }); fs.copyFileSync(x.file, path.join(tmp, x.u)); }
     const line = items.filter(x => x.god_id === i.god_id), at = line.indexOf(i);
     reader(v.itemUrl(i), i, { prev: line[at - 1], next: line[at + 1] });
   }
   write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));
   write('/index.json', JSON.stringify({
-    items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: i.youtube.length > 0,
+    items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: i.youtube.length > 0 || !!i.song,
       x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en, ...i.changes.flatMap(c => [c.old, c.oldEn])].join(' ').replace(/\s+/g, ' ') })),
   }));
   write('/robots.txt', `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);

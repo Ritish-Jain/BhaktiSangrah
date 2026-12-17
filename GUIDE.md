@@ -25,8 +25,10 @@ small English letters, numbers and `-`. Example, `content/krishna/my-bhajan.txt`
     Agla pad yahan
 
 - `title_hi`, `title_en` and `type` are needed. Types: `aarti`, `chalisa`, `bhajan`, `stotra`, `mantra`, `other`.
-- Optional top lines: `youtube`, `author`, `tags`, and `language` (such as `Sanskrit`; Hindi if left out).
+- Optional top lines: `youtube`, `audio`, `author`, `tags`, and `language` (such as `Sanskrit`; Hindi if left out).
 - For more than one video, write the links on the same `youtube:` line with a space between them.
+- A sung recording that is free to share can play on the page, without ads. Put the `.m4a` file in the same folder and add
+  `audio: file.m4a | title, singer | https://page-it-is-from | licence | https://link-of-the-licence`. Never use sound taken from YouTube.
 - Leave an empty line after the top lines, and between verses.
 - A line starting with `#` is a heading, Hindi and English separated by `|`.
 - Leave out all the English lines and they are written for you by simple spelling rules. Check the result.
