@@ -16,6 +16,7 @@ const I = {
   heart: ic('<path d="M12 20C6 15.700 3 12.700 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.700-3 6.700-9 11z"/>'),
   clock: ic('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'),
   full: ic('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
+  sound: ic('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>'),
   gear: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
 };
 
@@ -117,7 +118,8 @@ ${i.youtube ? `<section class="wrap audio" id="listen">${heading('सुने�
 <nav class="wrap steps" aria-label="More prayers">${step(prev, 'prev', '← पिछला', 'Previous')}${step(next, 'next', 'अगला →', 'Next')}</nav>
 <p class="wrap links"><a href="/library/">Back to library</a><a id="wa" target="_blank" rel="noopener" href="https://wa.me/" data-path="${itemUrl(i)}" data-title="${esc(`${i.title_hi} | ${i.title_en}`)}">Share on WhatsApp</a></p>
 </div>
-<div class="controls" role="group" aria-label="Reading controls"><div class="wrap">
+<div class="controls" role="group" aria-label="Reading controls"><p class="wrap" id="speaknote" role="status" hidden></p><div class="wrap">
+<button id="speak" aria-pressed="false" hidden>${I.sound}<span>Listen</span></button>
 <button id="play" aria-pressed="false"><b aria-hidden="true">▶</b> <span>Auto-scroll</span></button>
 <span class="seg speed"><button data-step="speed" data-by="-1" aria-label="Slower">−</button><output data-show="speed" aria-label="Speed"></output><button data-step="speed" data-by="1" aria-label="Faster">+</button></span>
 <button id="full" aria-pressed="false" aria-label="Full screen" title="Full screen">${I.full}</button></div></div>`;

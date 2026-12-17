@@ -217,11 +217,75 @@ if (lyrics) {
     $('.steps').replaceChildren(...(line[at - 1] ? [step(line[at - 1], 'prev', '← पिछला', 'Previous')] : []), line[at + 1] ? step(line[at + 1], 'next', 'अगला →', 'Next') : end);
   });
 
+  // Read aloud, with the voice of the phone or computer. One line at a time, so it can be paused and followed.
+  const speak = $('#speak'), note = $('#speaknote'), synth = window.speechSynthesis;
+  let speaking = false, parts = [], part = 0, utter, late;
+  const VOICE = { gu: 'gu-IN', mr: 'mr-IN', pa: 'pa-IN', en: 'en-IN', 'hi-Latn': 'en-IN' }; // Sanskrit and Prakrit are read by the Hindi voice
+  const spoken = t => t.replace(/ॐ/g, 'ओम').replace(/ऽ/g, '').replace(/[।॥|]+/g, ',').replace(/[-–—]/g, ' ').trim();
+  const collect = () => {
+    const now = $(`.lyrics .${body.dataset.view}`), hindi = $('.lyrics .hi');
+    let rows = [...now.querySelectorAll('p span')], words = rows;
+    if (now.matches('.meaning')) {
+      const inHindi = now.querySelector('p:not(.verse):not([lang])');
+      words = rows = [...now.querySelectorAll(inHindi ? '.verse span, p:not(.verse):not([lang])' : 'p[lang="en"]')];
+    } else if (now.matches('.en') && hindi) {
+      // English letters are read from the Hindi lines, which sound right
+      words = [...hindi.querySelectorAll('p span')];
+      if (words.length !== rows.length) rows = [];
+    }
+    return words.flatMap((w, n) => (w.textContent.match(/[^।॥.?!]+[।॥.?!]*/g) || [])
+      .map(t => ({ row: rows[n], text: spoken(t), lang: VOICE[w.closest('[lang]').lang] || 'hi-IN' })).filter(x => /\p{L}/u.test(x.text)));
+  };
+  const mark = row => { $$('.lyrics .now').forEach(x => x.classList.remove('now')); row?.classList.add('now'); };
+  const say = text => { note.textContent = text; note.hidden = !text; };
+  const hush = (again = false) => {
+    clearTimeout(late);
+    if (speaking) synth.cancel();
+    speaking = false; utter = undefined; mark();
+    if (again) parts = [];
+    speak.setAttribute('aria-pressed', false); speak.querySelector('span').textContent = 'Listen';
+  };
+  const voiceFor = lang => {
+    const all = synth.getVoices(), fit = all.filter(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+    return { none: all.length > 0 && !fit.length, voice: fit.find(v => v.localService) || fit[0] }; // the device's own voice is steadier than an online one, and needs no internet
+  };
+  const speakNext = () => {
+    const p = parts[part];
+    if (!p) return hush(true);
+    const { none, voice } = voiceFor(p.lang);
+    if (none) { hush(true); return say('इस डिवाइस में हिन्दी आवाज़ नहीं है। This device has no Hindi voice. Add Hindi in its text-to-speech settings.'); }
+    const u = utter = new SpeechSynthesisUtterance(p.text);
+    u.lang = p.lang; u.rate = 0.85; if (voice) u.voice = voice;
+    u.onend = () => { if (utter === u) { part++; speakNext(); } };
+    u.onerror = () => { if (utter === u) { hush(); say('आवाज़ नहीं चल सकी। The voice could not play. Please tap Listen again.'); } };
+    clearTimeout(late); late = setTimeout(u.onerror, 8000); // some voices never start and give no error
+    u.onstart = () => { if (utter === u) clearTimeout(late); };
+    mark(p.row); p.row?.scrollIntoView({ block: 'center' });
+    synth.speak(u);
+  };
+  const startSpeaking = () => {
+    stop(); say(''); utter = undefined; synth.cancel();
+    if (!parts.length) { parts = collect(); part = 0; }
+    speaking = true; speak.setAttribute('aria-pressed', true); speak.querySelector('span').textContent = 'Pause';
+    speakNext();
+  };
+  if (synth && window.SpeechSynthesisUtterance) {
+    speak.hidden = false; synth.getVoices(); // the first call makes the browser load its voices
+    speak.addEventListener('click', () => speaking ? hush() : startSpeaking());
+    $$('[data-lang]').forEach(b => b.addEventListener('click', () => { hush(true); say(''); }));
+    // While it reads, tap any line to go there
+    lyrics.addEventListener('click', e => {
+      const at = speaking ? parts.findIndex(p => p.row?.contains(e.target)) : -1;
+      if (at >= 0) { part = at; startSpeaking(); }
+    });
+    addEventListener('pagehide', () => hush());
+  }
+
   // Auto-scroll
   const play = $('#play');
   let on = false, prev, rest = 0;
   const stop = () => { on = false; paintPlay(); };
-  const paintPlay = () => { play.setAttribute('aria-pressed', on); play.querySelector('span').textContent = on ? 'Pause' : 'Auto-scroll'; play.querySelector('b').textContent = on ? '❚❚' : '▶'; };
+  const paintPlay = () => { play.setAttribute('aria-pressed', on); body.classList.toggle('scrolling', on); play.querySelector('span').textContent = on ? 'Pause' : 'Auto-scroll'; play.querySelector('b').textContent = on ? '❚❚' : '▶'; };
   const tick = now => {
     if (!on) return;
     rest += Math.min(100, now - (prev ?? now)) / 1000 * (6 + num('speed') * 7); prev = now;
@@ -231,7 +295,7 @@ if (lyrics) {
     requestAnimationFrame(tick);
   };
   play.addEventListener('click', () => {
-    on = !on; prev = undefined; paintPlay();
+    on = !on; prev = undefined; paintPlay(); if (on) hush();
     if (!on) return;
     const t = lyrics.getBoundingClientRect().top;
     if (t > innerHeight * 0.5) scrollBy({ top: t - innerHeight * 0.3, behavior: 'instant' });

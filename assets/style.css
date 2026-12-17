@@ -113,10 +113,16 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .controls { position: fixed; inset: auto 0 0; z-index: 2; background: var(--surface); border-top: 1px solid var(--gold); padding-bottom: env(safe-area-inset-bottom); }
 .controls .wrap { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 62px; }
 .controls .wrap > button { min-height: 46px; padding: .2rem .75rem; background: none; border: 0; border-radius: 8px; color: var(--accent); white-space: nowrap; }
-.controls #play { border: 1px solid var(--accent); }
+.controls #speak { display: flex; align-items: center; gap: .35rem; }
+.controls #speak, .controls #play { border: 1px solid var(--accent); }
 .controls button[aria-pressed="true"] { background: var(--accent); color: var(--on); }
 .controls b { font-size: .8em; }
 .controls .wrap > * { flex: none; }
+/* The speed is only for auto-scroll, so it takes the place of Listen while the page scrolls */
+body:not(.scrolling) .speed, .scrolling #speak { display: none !important; }
+#speaknote { padding-block: .7rem .2rem; }
+.controls p.wrap { display: block; min-height: 0; }
+.lyrics .now { color: var(--accent); background: color-mix(in srgb, var(--gold) 25%, transparent); border-radius: 6px; }
 .speed output { min-width: 1.6rem; text-align: center; }
 .speed button + button, .speed output + button { border: 0; }
 .focus .bar, .focus .after, .focus .tools, .focus .line { display: none; }

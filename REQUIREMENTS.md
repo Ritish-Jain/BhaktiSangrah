@@ -6,6 +6,7 @@ A devotional lyrics website with no advertisements. Reading comes first, and pho
 - Each prayer opens in its original script, with a button for English letters, and a Meaning button that
   shows each verse with its meaning in Hindi and English.
 - A YouTube video is at the end of each prayer. There are no MP3 files.
+- Listen: the phone's or computer's own voice reads the prayer line by line, and the line being read is marked.
 - Text size, line spacing, four themes, auto-scroll, full screen, and the screen stays awake while reading.
 - Search in titles, lyrics and tags, in Hindi or English letters.
 - Favourites, recently read and "continue" are kept on each person's own device.
