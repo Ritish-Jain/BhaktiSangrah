@@ -2,6 +2,8 @@
 
 Aarti, chalisa, bhajan, stotra and mantra lyrics in Hindi and English letters, with a YouTube video at the end.
 
+Website: https://mybhaktisangrah.vercel.app
+
 ## Add a prayer
 
 Each prayer is one text file: `content/<god>/<name>.txt`. The file name becomes the web address, so use
