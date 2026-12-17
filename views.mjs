@@ -104,7 +104,7 @@ const newList = `<form class="newlist" id="newlist"><label for="newname">नई 
 
 export const reader = (i, { prev, next, seq } = {}) => {
   const label = LANG_LABEL[i.language] || LANG_LABEL.Hindi;
-  const views = [...(i.lyrics_hi ? [['hi', label]] : []), ...(i.lyrics_en ? [['en', 'English']] : []), ...(i.meaning ? [['meaning', 'Meaning']] : [])];
+  const views = [...(i.lyrics_hi ? [['hi', label]] : []), ...(i.lyrics_en ? [['en', 'English']] : []), ...(i.meaning.length ? [['meaning', 'Meaning']] : [])];
   const url = x => seq ? pujaUrl(seq, x) : itemUrl(x);
   const step = (x, cls, hi, en) => x ? `<a class="${cls}" href="${url(x)}"><small>${hi} <span lang="en">${en}</span></small>${esc(x.title_hi)}</a>` : '';
   return `<div class="top wrap title"><div class="line"><a class="back" href="${seq ? `/puja/${seq.slug}/` : `/${i.god_slug}/`}">${esc(seq ? `${seq.hi} ${seq.at}/${seq.of}` : i.god_hi)}</a>
@@ -117,7 +117,7 @@ ${views.length > 1 ? `<div class="seg" role="group" aria-label="Language">${view
 <article class="wrap lyrics" data-id="${i.id}">
 ${i.lyrics_hi ? `<section class="hi" lang="${LANG_CODE[i.language] || 'hi'}" aria-label="${esc(label)}">${verses(i.lyrics_hi)}</section>` : ''}
 ${i.lyrics_en ? `<section class="en" lang="hi-Latn" aria-label="English">${verses(i.lyrics_en)}</section>` : ''}
-${i.meaning ? `<section class="meaning" lang="en" aria-label="Meaning">${verses(i.meaning)}</section>` : ''}
+${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्थ Meaning">${i.meaning.map(m => `<div>${m.verse.length ? `<p class="verse" lang="${LANG_CODE[i.language] || 'hi'}">${m.verse.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : ''}${m.lines.map(l => `<p${l.hi ? '' : ' lang="en"'}>${esc(l.text)}</p>`).join('')}</div>`).join('\n')}</section>` : ''}
 </article>
 <div class="after">
 ${i.youtube ? `<section class="wrap audio" id="listen">${heading('सुनें', 'Listen')}

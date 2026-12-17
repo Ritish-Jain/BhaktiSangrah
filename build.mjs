@@ -27,7 +27,7 @@ function readPrayer(file, god, types) {
   const youtube = v.youtubeId(m.youtube);
   if (m.youtube && !youtube) fail('the youtube link was not recognised. Copy the link of a single video.');
 
-  // After a line with only ---, everything is the meaning in English
+  // After a line with only ---, everything is the meaning
   const cut = rest.findIndex(b => b.trim() === '---'), blocks = cut < 0 ? rest : rest.slice(0, cut);
   const hi = [], en = [];
   for (const b of blocks) {
@@ -44,8 +44,12 @@ function readPrayer(file, god, types) {
   // With no English lines in the file, they are written by simple spelling rules
   const typed = en.some(b => b.split('\n').some(l => !l.startsWith('#')));
   const lyrics_en = typed ? en.join('\n\n') : transliterate(lyrics_hi, ['Sanskrit', 'Prakrit'].includes(language));
+  // One block of meaning for each verse: the verse is shown above its meaning
+  const meaning = cut < 0 ? [] : rest.slice(cut + 1).map(b => b.trim()).filter(Boolean), lines = b => b.split('\n').filter(l => !l.startsWith('#'));
+  const of = (hi.length ? hi : en).map(lines).filter(b => b.length), paired = of.length === meaning.length;
+  if (meaning.length && !paired) console.warn(`Note: ${name} has ${of.length} verses and ${meaning.length} meanings, so the meanings are shown without the verses.`);
   return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', language, youtube, lyrics_hi, lyrics_en,
-    meaning: cut < 0 ? '' : rest.slice(cut + 1).join('\n\n'), god, type,
+    meaning: meaning.map((m, n) => ({ verse: paired ? of[n] : [], lines: lines(m).map(l => ({ text: l.trim(), hi: INDIC.test(l) })) })), god, type,
     god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, type_id: type.slug, type_hi: type.hi, type_en: type.en };
 }
 
@@ -100,7 +104,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));
   write('/index.json', JSON.stringify({
     items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: !!i.youtube,
-      x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en, i.meaning].join(' ').replace(/\s+/g, ' ') })),
+      x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en].join(' ').replace(/\s+/g, ' ') })),
     pujas: pujas.map(p => [`/puja/${p.slug}/`, ...p.list.map(i => v.pujaUrl(p, i))]),
   }));
   write('/robots.txt', `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);

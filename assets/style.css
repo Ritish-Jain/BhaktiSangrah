@@ -97,8 +97,10 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .lyrics .hi p { font-size: calc(1.45rem * var(--size)); }
 .lyrics .en p, .lyrics .en h3, .lyrics .meaning p { font-family: var(--ui); }
 .lyrics .en p { font-size: calc(1.25rem * var(--size)); }
-.lyrics .meaning p { font-size: calc(1.15rem * var(--size)); max-width: 65ch; }
-.lyrics .meaning p span { padding-left: 0; text-indent: 0; }
+.lyrics .meaning div { padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+.lyrics .meaning p { margin-top: .5rem; font-size: calc(1.2rem * var(--size)); line-height: calc(var(--lead) * .9); max-width: 65ch; }
+.lyrics .meaning [lang="en"] { font-size: calc(1.1rem * var(--size)); color: var(--muted); }
+.lyrics .meaning .verse { margin-top: 0; font: 400 calc(1.35rem * var(--size))/var(--lead) var(--read); color: var(--accent); }
 [data-view="hi"] .lyrics section:not(.hi), [data-view="en"] .lyrics section:not(.en), [data-view="meaning"] .lyrics section:not(.meaning) { display: none; }
 .lyrics section { margin-top: 0; }
 

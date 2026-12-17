@@ -28,7 +28,9 @@ small English letters, numbers and `-`. Example, `content/krishna/my-bhajan.txt`
 - Leave an empty line after the top lines, and between verses.
 - A line starting with `#` is a heading, Hindi and English separated by `|`.
 - Leave out all the English lines and they are written for you by simple spelling rules. Check the result.
-- To add a meaning in English, put `---` alone between two empty lines, then the meaning.
+- To add meanings, put `---` alone between two empty lines. After it, write one small block for each verse, in the same
+  order: a line in Hindi, then a line in English (either one is enough). Leave an empty line between blocks. Each verse
+  is then shown with its meaning below it.
 
 To change or remove a prayer, edit or delete its file.
 
