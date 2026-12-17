@@ -8,7 +8,10 @@
     { "slug": "durga",   "hi": "दुर्गा माता", "en": "Durga Mata",  "color": "#a3132f" },
     { "slug": "lakshmi", "hi": "लक्ष्मी माता", "en": "Lakshmi Mata", "color": "#a82a63" },
     { "slug": "vishnu",  "hi": "विष्णु जी",  "en": "Vishnu Ji",   "color": "#2b4a9b" },
-    { "slug": "mahavir", "hi": "महावीर जी",  "en": "Mahavir Ji",  "color": "#8a5a12" }
+    { "slug": "mahavir", "hi": "महावीर जी",  "en": "Mahavir Ji",  "color": "#8a5a12" },
+    { "slug": "parshvanath", "hi": "पार्श्वनाथ जी", "en": "Parshvanath Ji", "color": "#1d6150" },
+    { "slug": "adinath", "hi": "आदिनाथ जी",  "en": "Adinath Ji",  "color": "#7a4a1e" },
+    { "slug": "jain",    "hi": "जैन पाठ",    "en": "Jain prayers", "color": "#8c2f39" }
   ],
   "types": [
     { "slug": "aarti",   "hi": "आरती",   "en": "Aarti" },

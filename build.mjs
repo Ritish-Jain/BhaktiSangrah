@@ -25,8 +25,8 @@ function readPrayer(file, god, types) {
   const type = types.find(t => t.slug === m.type) || fail(`type "${m.type}" is not known. Use one of: ${types.map(t => t.slug).join(', ')}.`);
   const language = m.language || 'Hindi';
   if (!v.LANGUAGES.includes(language)) fail(`language "${language}" is not known. Use one of: ${v.LANGUAGES.join(', ')}.`);
-  const youtube = v.youtubeId(m.youtube);
-  if (m.youtube && !youtube) fail('the youtube link was not recognised. Copy the link of a single video.');
+  const youtube = (m.youtube || '').split(/[\s,]+/).filter(Boolean).map(v.youtubeId); // one link, or several with a space between
+  if (youtube.includes('')) fail('a youtube link was not recognised. Copy the link of a single video, and leave a space between two links.');
 
   // After a line with only ---, everything is the meaning
   const cut = rest.findIndex(b => b.trim() === '---'), blocks = cut < 0 ? rest : rest.slice(0, cut);
@@ -129,7 +129,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   }
   write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));
   write('/index.json', JSON.stringify({
-    items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: !!i.youtube,
+    items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: i.youtube.length > 0,
       x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en, ...i.changes.flatMap(c => [c.old, c.oldEn])].join(' ').replace(/\s+/g, ' ') })),
   }));
   write('/robots.txt', `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);

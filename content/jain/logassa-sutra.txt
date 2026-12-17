@@ -1,0 +1,65 @@
+title_hi: लोगस्स सूत्र
+title_en: Logassa Sutra
+type: stotra
+language: Prakrit
+tags: jain, jainism, logass, logassa, loggassa, chaturvimshati stava, chauvisattho, 24 tirthankar, pratikraman, samayik
+note: यह श्वेताम्बर परम्परा का पाठ है। दिगम्बर परम्परा में इसकी जगह "थोस्सामि हं जिणवरे" से शुरू होने वाला, इससे मिलता-जुलता पाठ बोला जाता है। कुछ पुस्तकों में "उज्जोअगरे" की जगह "उज्जोयगरे" छपा है। | This is the Shvetambar text. The Digambar tradition recites a closely related text that begins "Thossami ham jinavare". Some books print "ujjoyagare" for "ujjoagare".
+youtube: https://www.youtube.com/watch?v=zEfvCgspgkc
+
+लोगस्स उज्जोअगरे, धम्मतित्थयरे जिणे।
+अरिहंते कित्तइस्सं, चउवीसं पि केवली॥
+Logassa ujjoagare, dhammatitthayare jine
+Arihante kittaissam, chauvisam pi kevali
+
+उसभमजिअं च वंदे, संभवमभिणंदणं च सुमइं च।
+पउमप्पहं सुपासं, जिणं च चंदप्पहं वंदे॥
+Usabhamajiam cha vande, sambhavamabhinandanam cha sumaim cha
+Paumappaham supasam, jinam cha chandappaham vande
+
+सुविहिं च पुप्फदंतं, सीअलसिज्जंसवासुपुज्जं च।
+विमलमणंतं च जिणं, धम्मं संतिं च वंदामि॥
+Suvihim cha pupphadantam, sialasijjamsavasupujjam cha
+Vimalamanantam cha jinam, dhammam santim cha vandami
+
+कुंथुं अरं च मल्लिं, वंदे मुणिसुव्वयं नमिजिणं च।
+वंदामि रिट्ठनेमिं, पासं तह वद्धमाणं च॥
+Kunthum aram cha mallim, vande munisuvvayam namijinam cha
+Vandami ritthanemim, pasam taha vaddhamanam cha
+
+एवं मए अभिथुआ, विहुयरयमला पहीणजरमरणा।
+चउवीसं पि जिणवरा, तित्थयरा मे पसीयंतु॥
+Evam mae abhithua, vihuyarayamala pahinajaramarana
+Chauvisam pi jinavara, titthayara me pasiyantu
+
+कित्तियवंदियमहिया, जे ए लोगस्स उत्तमा सिद्धा।
+आरुग्गबोहिलाभं, समाहिवरमुत्तमं दिंतु॥
+Kittiyavandiyamahiya, je e logassa uttama siddha
+Aruggabohilabham, samahivaramuttamam dintu
+
+चंदेसु निम्मलयरा, आइच्चेसु अहियं पयासयरा।
+सागरवरगंभीरा, सिद्धा सिद्धिं मम दिसंतु॥
+Chandesu nimmalayara, aichchesu ahiyam payasayara
+Sagaravaragambhira, siddha siddhim mama disantu
+
+---
+
+जो लोक में ज्ञान का प्रकाश करते हैं, धर्म-तीर्थ की स्थापना करते हैं और राग-द्वेष को जीत चुके हैं, उन चौबीसों केवलज्ञानी अरिहंतों की मैं स्तुति करूँगा।
+I will praise the Arihants, all twenty-four of the all-knowing ones, who light up the world, establish the path of dharma, and have conquered attachment and hatred.
+
+मैं ऋषभदेव और अजितनाथ को वंदन करता हूँ; सम्भवनाथ, अभिनन्दन, सुमतिनाथ, पद्मप्रभ, सुपार्श्वनाथ और चन्द्रप्रभ जिनेश्वर को वंदन करता हूँ।
+I bow to Rishabhadev and Ajitnath, to Sambhavnath, Abhinandan and Sumatinath, to Padmaprabha, Suparshvanath and Lord Chandraprabha.
+
+मैं सुविधिनाथ (जिनका दूसरा नाम पुष्पदन्त है), शीतलनाथ, श्रेयांसनाथ, वासुपूज्य, विमलनाथ, अनन्तनाथ, धर्मनाथ और शान्तिनाथ को वंदन करता हूँ।
+I bow to Suvidhinath, also called Pushpadanta, to Shitalnath, Shreyansnath and Vasupujya, to Vimalnath, Anantnath, Dharmanath and Shantinath.
+
+मैं कुन्थुनाथ, अरनाथ, मल्लिनाथ, मुनिसुव्रत और नमिनाथ जिनेश्वर को वंदन करता हूँ; अरिष्टनेमि (नेमिनाथ), पार्श्वनाथ और वर्धमान महावीर को वंदन करता हूँ।
+I bow to Kunthunath, Aranath, Mallinath, Munisuvrata and Naminath, and to Arishtanemi (Neminath), Parshvanath and Vardhaman Mahavir.
+
+इस प्रकार मैंने जिनकी स्तुति की, जो कर्म की धूल और मैल से मुक्त हैं, जिनका बुढ़ापा और मरण मिट चुका है, वे चौबीसों तीर्थंकर मुझ पर प्रसन्न हों।
+I have praised them in this way. Free from the dust and stain of karma, free from old age and death, may all twenty-four Tirthankars be gracious to me.
+
+जिनका कीर्तन, वंदन और पूजन किया गया है, जो लोक में सबसे उत्तम हैं, वे सिद्ध भगवान मुझे आत्मा का आरोग्य, बोधि (सच्ची श्रद्धा) का लाभ और उत्तम समाधि दें।
+The Siddhas, who have been praised, bowed to and worshipped, are the highest in the world. May they give me health of the soul, the gain of true faith, and the best, deepest peace of mind.
+
+चन्द्रमाओं से भी अधिक निर्मल, सूर्यों से भी अधिक प्रकाशवान और महासागर जैसे गम्भीर सिद्ध भगवान मुझे सिद्धि (मोक्ष) दें।
+Purer than the moons, brighter than the suns, deep like the great ocean, may the Siddhas grant me liberation.

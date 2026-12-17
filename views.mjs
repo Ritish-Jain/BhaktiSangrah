@@ -56,7 +56,7 @@ ${nav === 'settings' ? '<a class="icon" id="closesettings" href="/" aria-label="
 // The god's picture, or the first letter of the name when there is no picture
 const emblem = (name, color, icon) => `<span class="emblem" style="--god:${esc(color)}" aria-hidden="true">${icon ? `<img src="${esc(icon)}" alt="" width="46" height="46">` : esc(initial(name))}</span>`;
 const row = (i, tag) => `<li><a href="${itemUrl(i)}">${emblem(i.god_hi, i.color, i.icon)}
-<span class="names"><span class="t-hi">${esc(i.title_hi)}</span><span class="t-en" lang="en">${esc(i.title_en)}</span></span><span class="tag">${esc(tag)}${i.youtube ? ' <span title="Video">♪</span>' : ''}</span></a></li>`;
+<span class="names"><span class="t-hi">${esc(i.title_hi)}</span><span class="t-en" lang="en">${esc(i.title_en)}</span></span><span class="tag">${esc(tag)}${i.youtube.length ? ' <span title="Video">♪</span>' : ''}</span></a></li>`;
 const list = (items, tag = i => i.type_hi) => `<ul class="list">${items.map(i => row(i, tag(i))).join('')}</ul>`;
 const heading = (hi, en) => `<h2>${esc(hi)} <span lang="en">${esc(en)}</span></h2>`;
 const top = (hi, en, extra = '') => `<div class="top wrap"><h1>${esc(hi)}</h1><p lang="en">${esc(en)}</p>${extra}</div>`;
@@ -116,8 +116,8 @@ ${i.lyrics_en ? `<section class="en" lang="hi-Latn" aria-label="English">${verse
 ${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्थ Meaning">${i.meaning.map(m => `<div>${m.verse.length ? `<p class="verse" lang="${LANG_CODE[i.language] || 'hi'}">${m.verse.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : ''}${m.lines.map(l => `<p${l.hi ? '' : ' lang="en"'}>${esc(l.text)}</p>`).join('')}</div>`).join('\n')}</section>` : ''}
 </article>
 <div class="after">
-${i.youtube ? `<section class="wrap audio" id="listen">${heading('सुनें', 'Listen')}
-<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${i.youtube}?rel=0" title="${esc(i.title_en)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p><a href="https://www.youtube.com/watch?v=${i.youtube}" target="_blank" rel="noopener">YouTube पर खोलें <span lang="en">Open in YouTube</span></a></p></section>` : ''}
+${i.youtube.length ? `<section class="wrap audio" id="listen">${heading('सुनें', 'Listen')}
+${i.youtube.map((id, n) => `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(i.title_en)}${n ? ` ${n + 1}` : ''}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube पर खोलें <span lang="en">Open in YouTube</span></a></p>`).join('')}</section>` : ''}
 <nav class="wrap steps" aria-label="More prayers">${step(prev, 'prev', '← पिछला', 'Previous')}${step(next, 'next', 'अगला →', 'Next')}</nav>
 <p class="wrap links"><a href="/library/">Back to library</a><a id="wa" target="_blank" rel="noopener" href="https://wa.me/" data-path="${itemUrl(i)}" data-title="${esc(`${i.title_hi} | ${i.title_en}`)}">Share on WhatsApp</a></p>
 </div>
