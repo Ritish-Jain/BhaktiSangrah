@@ -8,7 +8,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Prom
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/voice/')) return; // app.js keeps the recordings
   const key = url.pathname;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

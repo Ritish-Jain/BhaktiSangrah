@@ -1,4 +1,5 @@
 // Turns the text files in content/ into the website in dist/. Run: npm run build (Vercel does this after every push)
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -6,7 +7,7 @@ import * as v from './views.mjs';
 import { transliterate } from './translit.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube', 'note', 'notice'];
+const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube', 'note'];
 const INDIC = /[\u0900-\u0DFF]/;
 
 function readPrayer(file, god, types) {
@@ -52,12 +53,32 @@ function readPrayer(file, god, types) {
   const meaning = cut < 0 ? [] : rest.slice(cut + 1).map(b => b.trim()).filter(Boolean), lines = b => b.split('\n').filter(l => !l.startsWith('#'));
   const of = (hi.length ? hi : en).map(lines).filter(b => b.length), paired = of.length === meaning.length;
   if (meaning.length && !paired) console.warn(`Note: ${name} has ${of.length} verses and ${meaning.length} meanings, so the meanings are shown without the verses.`);
-  return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', note: pair(m.note), notice: pair(m.notice), changes, language, youtube, lyrics_hi, lyrics_en,
+  return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', note: pair(m.note), changes, language, youtube, lyrics_hi, lyrics_en,
     meaning: meaning.map((m, n) => ({ verse: paired ? of[n] : [], lines: lines(m).map(l => ({ text: l.trim(), hi: INDIC.test(l) })) })), god, type,
     god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, type_id: type.slug, type_hi: type.hi, type_en: type.en };
 }
 
-export function build(out = path.join(ROOT, 'dist')) {
+// The lines that are read aloud, in the order they are on the page
+export const voiceLines = i => ({
+  hi: i.lyrics_hi.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')),
+  meaning: i.meaning.flatMap(m => [...m.verse.map(l => l.trim()), ...m.lines.filter(l => l.hi).map(l => l.text)]),
+});
+
+// Recordings made with tools/voice, as long as the words have not changed since
+function readVoice(i) {
+  const base = path.join(ROOT, 'voice', i.id), now = voiceLines(i), out = {};
+  if (!fs.existsSync(base + '.json')) { console.warn(`Note: ${i.id} has no recording, so Listen uses the voice of the phone.`); return out; }
+  const made = JSON.parse(fs.readFileSync(base + '.json', 'utf8'));
+  for (const part of ['hi', 'meaning']) {
+    const file = `${base}.${part}.m4a`;
+    if (!made[part] || !fs.existsSync(file)) continue;
+    if (made[part].lines.join('\n') !== now[part].join('\n')) { console.warn(`Note: the words of ${i.id} (${part === 'hi' ? 'lyrics' : 'meaning'}) changed after the recording, so Listen uses the voice of the phone there.`); continue; }
+    out[part] = { file, u: `/voice/${i.id}.${part}.${createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 8)}.m4a`, s: made[part].start };
+  }
+  return out;
+}
+
+export function readAll() {
   let site;
   try { site = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/site.json'), 'utf8')); } catch (e) { throw new Error(`content/site.json: ${e.message}`); }
   for (const c of [...site.gods, ...site.types]) c.id = c.slug;
@@ -72,6 +93,11 @@ export function build(out = path.join(ROOT, 'dist')) {
     const dir = path.join(ROOT, 'content', g.slug);
     return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.txt')).map(f => readPrayer(f, g, site.types)) : [];
   }).sort((a, b) => a.title_en.localeCompare(b.title_en));
+  return { site, items };
+}
+
+export function build(out = path.join(ROOT, 'dist')) {
+  const { site, items } = readAll();
   const used = k => c => items.some(i => i[k] === c.slug);
   const gods = site.gods.filter(used('god_slug')), types = site.types.filter(used('type_id'));
 
@@ -84,7 +110,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   const page = (p, o) => { if (!o.noindex) urls.push(p); write(p + 'index.html', v.page({ canonical: base && base + (o.canonicalPath || p), ...o })); };
 
   page('/', { nav: 'home', title: `${v.SITE.hi} | ${v.SITE.en}`, desc: 'Aarti, chalisa, bhajan, stotra and mantra lyrics in Hindi and English.',
-    body: v.home({ gods, types, notices: items.filter(i => i.notice) }) });
+    body: v.home({ gods, types }) });
   page('/library/', { nav: 'library', title: `Library | ${v.SITE.en}`, desc: 'All prayers.', body: v.library({ gods, types, items }) });
   page('/saved/', { nav: 'saved', title: `Saved | ${v.SITE.en}`, body: v.saved(), noindex: true });
   page('/recent/', { nav: 'recent', title: `Recently read | ${v.SITE.en}`, body: v.recent(), noindex: true });
@@ -96,6 +122,8 @@ export function build(out = path.join(ROOT, 'dist')) {
   const reader = (p, i, nav, extra) => page(p, { reader: true, view: i.lyrics_hi ? 'hi' : 'en', title: `${i.title_hi} | ${i.title_en} lyrics`,
     desc: `${i.title_en} lyrics in Hindi and English. ${i.lyrics_hi.split('\n').find(l => l && !l.startsWith('#')) || ''}`, body: v.reader(i, nav), ...extra });
   for (const i of items) {
+    i.voice = readVoice(i);
+    for (const x of Object.values(i.voice)) { fs.mkdirSync(path.dirname(path.join(tmp, x.u)), { recursive: true }); fs.copyFileSync(x.file, path.join(tmp, x.u)); }
     const line = items.filter(x => x.god_id === i.god_id), at = line.indexOf(i);
     reader(v.itemUrl(i), i, { prev: line[at - 1], next: line[at + 1] });
   }
@@ -114,6 +142,6 @@ export function build(out = path.join(ROOT, 'dist')) {
   return items.length;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try { console.log(`Built ${build()} prayers into dist/`); } catch (e) { console.error(`\nNot built. ${e.message}\n`); process.exit(1); }
 }

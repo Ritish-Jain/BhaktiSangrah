@@ -46,9 +46,6 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .emblem img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .godtop { display: flex; align-items: center; gap: 1.1rem; }
 .godtop .emblem { width: 72px; height: 72px; font-size: 2rem; }
-.notice { display: block; margin-top: 1.25rem; padding: .8rem 1.1rem; color: var(--ink); background: var(--surface); border: 1px solid var(--gold); border-left-width: 5px; border-radius: 8px; text-decoration: none; font-size: 1.15rem; line-height: 1.5; }
-.notice:hover { border-color: var(--accent); }
-.notice span { display: block; font-size: 1rem; color: var(--muted); }
 .fixes { margin-top: 1rem; }
 .fixes summary { padding: .7rem 1rem; color: var(--accent); background: var(--surface); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; }
 .fixes li { padding-block: 1rem; border-bottom: 1px solid var(--line); }
@@ -130,13 +127,14 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .controls button[aria-pressed="true"] { background: var(--accent); color: var(--on); }
 .controls b { font-size: .8em; }
 .controls .wrap > * { flex: none; }
-/* The speed is only for auto-scroll, so it takes the place of Listen while the page scrolls */
-body:not(.scrolling) .speed, .scrolling #speak { display: none !important; }
+/* Each speed shows only while it is used: for auto-scroll in place of Listen, for the voice in place of Auto-scroll */
+body:not(.scrolling) .speed, .scrolling #speak, body:not(.speaking) .vspeed, .speaking #play { display: none !important; }
 #speaknote { padding-block: .7rem .2rem; }
 .controls p.wrap { display: block; min-height: 0; }
 .lyrics .now { color: var(--accent); background: color-mix(in srgb, var(--gold) 25%, transparent); border-radius: 6px; }
+.vspeed output { min-width: 2.8rem; text-align: center; }
 .speed output { min-width: 1.6rem; text-align: center; }
-.speed button + button, .speed output + button { border: 0; }
+.speed button + button, .speed output + button, .vspeed output + button { border: 0; }
 .focus .bar, .focus .fixes, .focus .after, .focus .tools, .focus .line { display: none; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 48px; padding: .4rem 1.4rem; font: 600 1.0625rem var(--ui); color: var(--on); background: var(--accent); border: 1px solid var(--accent); border-radius: 8px; text-decoration: none; }

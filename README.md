@@ -34,8 +34,7 @@ small English letters, numbers and `-`. Example, `content/krishna/my-bhajan.txt`
 
 - When you correct a line, you can show what it was before. Just below the corrected Hindi line, write
   `~ old line | old line in English letters | why | why in English`. A box on the page then lists the corrections.
-- `note: Hindi | English` in the top lines adds a note to that box. `notice: Hindi | English` puts a link to the prayer
-  on the home page. Remove the line to take it away.
+- `note: Hindi | English` in the top lines adds a note to that box.
 
 To change or remove a prayer, edit or delete its file.
 
@@ -61,6 +60,11 @@ The pictures are cut from old prints on Wikimedia Commons that are marked public
 - Lakshmi: [Lakshmi, Ravi Varma Press](https://commons.wikimedia.org/wiki/File:Lakshmi,_by_Raja_Ravi_Varma_and_Ravi_Varma_Press,_1930s.jpg)
 - Vishnu: [Garuda Vahan Vishnu, Ravi Varma studio, c. 1910s](https://commons.wikimedia.org/wiki/File:%22Garuda_Vahan_Vishnu,%22_from_the_Ravi_Varma_studio,_c.1910%27s_Source-_ebay,_Oct._2009.jpg)
 - Mahavir: [Shri Mahavira Swami](https://commons.wikimedia.org/wiki/File:Shri_Mahavira_Swami.jpg)
+
+## The Listen voice
+
+The recordings are in `voice/`. A new prayer, or one whose words you change, is read by the visitor's phone until it is
+recorded again. Everything else works as usual, so you can edit freely. How to record: [tools/voice](tools/voice/README.md).
 
 ## See it on your computer first
 

@@ -146,8 +146,13 @@ if (savedBox) {
   });
 }
 
+// The settings icon closes settings again, back to the page and place it was opened from
+$('#closesettings')?.addEventListener('click', e => {
+  if (history.length > 1 && document.referrer.startsWith(location.origin + '/')) { e.preventDefault(); history.back(); }
+});
+
 // Settings controls, and text size and speed inside the reader
-const LIMITS = { size: [0.8, 2, 0.1, 1], lead: [1.4, 2.6, 0.2, 1.8], speed: [1, 10, 1, 3] };
+const LIMITS = { size: [0.8, 2, 0.1, 1], lead: [1.4, 2.6, 0.2, 1.8], speed: [1, 10, 1, 3], voice: [0.6, 1.6, 0.1, 1] };
 const num = k => get('prefs', k) ?? LIMITS[k][3];
 $$('[data-step]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.step, [lo, hi, by] = LIMITS[k];
@@ -158,7 +163,7 @@ const awake = $('#awake');
 awake?.addEventListener('change', () => { set('prefs', 'awake', awake.checked ? 1 : 0); keepAwake(); });
 painters.push(() => {
   $$('[data-choice]').forEach(b => b.setAttribute('aria-pressed', b.value === (get('prefs', b.dataset.choice) || b.dataset.default)));
-  $$('[data-show]').forEach(o => { const k = o.dataset.show; o.textContent = k === 'size' ? Math.round(num(k) * 100) + '%' : num(k); });
+  $$('[data-show]').forEach(o => { const k = o.dataset.show; o.textContent = k === 'size' ? Math.round(num(k) * 100) + '%' : k === 'voice' ? num(k).toFixed(1) + '×' : num(k); });
   if (awake) awake.checked = get('prefs', 'awake') !== 0;
 });
 
@@ -218,33 +223,41 @@ if (lyrics) {
     $('.steps').replaceChildren(...(line[at - 1] ? [step(line[at - 1], 'prev', '← पिछला', 'Previous')] : []), line[at + 1] ? step(line[at + 1], 'next', 'अगला →', 'Next') : end);
   });
 
-  // Read aloud, with the voice of the phone or computer. One line at a time, so it can be paused and followed.
-  const speak = $('#speak'), note = $('#speaknote'), synth = window.speechSynthesis;
-  let speaking = false, parts = [], part = 0, utter, late;
+  // Read aloud: the recording of the prayer, or the voice of the phone or computer when there is none. The line being read is marked.
+  const speak = $('#speak'), note = $('#speaknote'), synth = window.SpeechSynthesisUtterance && window.speechSynthesis;
+  const tapes = JSON.parse(lyrics.dataset.voice || '{}'), kept = {}, player = new Audio();
+  let speaking = false, tape, loaded, parts = [], part = 0, utter, late, slow, rate = num('voice');
   const VOICE = { gu: 'gu-IN', mr: 'mr-IN', pa: 'pa-IN', en: 'en-IN', 'hi-Latn': 'en-IN' }; // Sanskrit and Prakrit are read by the Hindi voice
   const spoken = t => t.replace(/ॐ/g, 'ओम').replace(/ऽ/g, '').replace(/[।॥|]+/g, ',').replace(/[-–—]/g, ' ').trim();
-  const collect = () => {
+  const collect = (device = false) => {
     const now = $(`.lyrics .${body.dataset.view}`), hindi = $('.lyrics .hi');
-    let rows = [...now.querySelectorAll('p span')], words = rows;
+    let rows = [...now.querySelectorAll('p span')], words = rows, kind = hindi && 'hi';
     if (now.matches('.meaning')) {
       const inHindi = now.querySelector('p:not(.verse):not([lang])');
+      kind = inHindi && 'meaning';
       words = rows = [...now.querySelectorAll(inHindi ? '.verse span, p:not(.verse):not([lang])' : 'p[lang="en"]')];
     } else if (now.matches('.en') && hindi) {
       // English letters are read from the Hindi lines, which sound right
       words = [...hindi.querySelectorAll('p span')];
       if (words.length !== rows.length) rows = [];
     }
+    tape = !device && tapes[kind]?.s.length === words.length ? kind : undefined;
+    if (tape) return words.map((w, n) => ({ row: rows[n], line: n, at: tapes[tape].s[n] }));
     return words.flatMap((w, n) => (w.textContent.match(/[^।॥.?!]+[।॥.?!]*/g) || [])
-      .map(t => ({ row: rows[n], text: spoken(t), lang: VOICE[w.closest('[lang]').lang] || 'hi-IN' })).filter(x => /\p{L}/u.test(x.text)));
+      .map(t => ({ row: rows[n], line: n, text: spoken(t), lang: VOICE[w.closest('[lang]').lang] || 'hi-IN' })).filter(x => /\p{L}/u.test(x.text)));
   };
   const mark = row => { $$('.lyrics .now').forEach(x => x.classList.remove('now')); row?.classList.add('now'); };
+  const follow = () => { const row = parts[part]?.row; mark(row); row?.scrollIntoView({ block: 'center' }); };
   const say = text => { note.textContent = text; note.hidden = !text; };
+  const paintSpeak = on => {
+    speaking = on; body.classList.toggle('speaking', on);
+    speak.setAttribute('aria-pressed', on); speak.querySelector('span').textContent = on ? 'Pause' : 'Listen';
+  };
   const hush = (again = false) => {
-    clearTimeout(late);
-    if (speaking) synth.cancel();
-    speaking = false; utter = undefined; mark();
+    clearTimeout(late); clearTimeout(slow);
+    const was = speaking; utter = undefined; mark(); paintSpeak(false);
+    player.pause(); if (was) synth?.cancel();
     if (again) parts = [];
-    speak.setAttribute('aria-pressed', false); speak.querySelector('span').textContent = 'Listen';
   };
   const voiceFor = lang => {
     const all = synth.getVoices(), fit = all.filter(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
@@ -256,28 +269,81 @@ if (lyrics) {
     const { none, voice } = voiceFor(p.lang);
     if (none) { hush(true); return say('इस डिवाइस में हिन्दी आवाज़ नहीं है। This device has no Hindi voice. Add Hindi in its text-to-speech settings.'); }
     const u = utter = new SpeechSynthesisUtterance(p.text);
-    u.lang = p.lang; u.rate = 0.85; if (voice) u.voice = voice;
+    u.lang = p.lang; u.rate = 0.85 * rate; if (voice) u.voice = voice;
     u.onend = () => { if (utter === u) { part++; speakNext(); } };
     u.onerror = () => { if (utter === u) { hush(); say('आवाज़ नहीं चल सकी। The voice could not play. Please tap Listen again.'); } };
     clearTimeout(late); late = setTimeout(u.onerror, 8000); // some voices never start and give no error
     u.onstart = () => { if (utter === u) clearTimeout(late); };
-    mark(p.row); p.row?.scrollIntoView({ block: 'center' });
+    follow();
     synth.speak(u);
   };
-  const startSpeaking = () => {
-    stop(); say(''); utter = undefined; synth.cancel();
-    if (!parts.length) { parts = collect(); part = 0; }
-    speaking = true; speak.setAttribute('aria-pressed', true); speak.querySelector('span').textContent = 'Pause';
+  // The recording did not load, perhaps without internet: go on from the same line with the device's voice
+  const useDevice = () => {
+    if (!speaking || !tape) return;
+    const line = parts[part]?.line;
+    clearTimeout(late); clearTimeout(slow); player.pause(); player.removeAttribute('src'); loaded = undefined;
+    if (!synth) { hush(true); return say('आवाज़ नहीं चल सकी। The voice could not play. Please check the internet and tap Listen again.'); }
+    say(''); parts = collect(true); part = Math.max(0, parts.findIndex(p => p.line === line));
     speakNext();
   };
-  if (synth && window.SpeechSynthesisUtterance) {
-    speak.hidden = false; synth.getVoices(); // the first call makes the browser load its voices
+  const playTape = jump => {
+    const at = parts[part].at, t = tapes[tape];
+    if (loaded !== tape) {
+      loaded = tape; player.src = kept[tape] || t.u; jump = true;
+      player.defaultPlaybackRate = player.playbackRate = rate;
+    }
+    if (jump) { if (player.readyState) player.currentTime = at; else player.onloadedmetadata = () => { player.onloadedmetadata = null; if (parts[part]?.at) player.currentTime = parts[part].at; }; }
+    clearTimeout(late); late = setTimeout(useDevice, 10000);
+    follow();
+    player.play().catch(e => { if (e.name !== 'AbortError') useDevice(); });
+  };
+  player.addEventListener('playing', () => {
+    clearTimeout(late); clearTimeout(slow); say('');
+    // Keep a copy, so it can be heard later without internet
+    const u = tapes[loaded]?.u;
+    if (u && !kept[loaded] && window.caches) { kept[loaded] = u; caches.open(bhakti.CACHE).then(async c => await c.match(u) || keep([u])).catch(() => {}); }
+  });
+  player.addEventListener('waiting', () => {
+    if (!speaking || !tape) return;
+    clearTimeout(slow); slow = setTimeout(() => say('आवाज़ आ रही है… Loading the voice…'), 700);
+    clearTimeout(late); late = setTimeout(useDevice, 10000);
+  });
+  player.addEventListener('timeupdate', () => {
+    if (!speaking || !tape || player.seeking || player.readyState < 2) return;
+    let n = parts.length - 1;
+    while (n > 0 && parts[n].at > player.currentTime + 0.1) n--;
+    if (n !== part) { part = n; follow(); }
+  });
+  player.addEventListener('error', useDevice);
+  player.addEventListener('ended', () => { if (speaking && tape) hush(true); });
+  // Paused or started from the lock screen, earphones or a phone call
+  player.addEventListener('pause', () => { if (speaking && tape && !player.ended) hush(); });
+  player.addEventListener('play', () => { if (!speaking && tape && parts.length) { stop(); paintSpeak(true); follow(); } });
+
+  const startSpeaking = jump => {
+    stop(); say(''); utter = undefined; synth?.cancel();
+    if (!parts.length) { parts = collect(); part = 0; jump = true; }
+    if (!parts.length) return;
+    paintSpeak(true);
+    tape ? playTape(jump) : speakNext();
+  };
+  painters.push(() => {
+    if (rate === num('voice')) return;
+    rate = num('voice'); player.defaultPlaybackRate = player.playbackRate = rate;
+    if (speaking && !tape) { utter = undefined; synth.cancel(); speakNext(); } // a device voice changes speed only at the start of a line
+  });
+  if (synth || Object.keys(tapes).length) {
+    speak.hidden = false; synth?.getVoices(); // the first call makes the browser load its voices
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: document.title.split(' | ')[0], artist: 'भक्ति संग्रह' });
+    if (window.caches) caches.open(bhakti.CACHE).then(async c => { // recordings heard before are ready without internet
+      for (const [k, t] of Object.entries(tapes)) { const r = await c.match(t.u); if (r) kept[k] = URL.createObjectURL(await r.blob()); }
+    }).catch(() => {});
     speak.addEventListener('click', () => speaking ? hush() : startSpeaking());
     $$('[data-lang]').forEach(b => b.addEventListener('click', () => { hush(true); say(''); }));
     // While it reads, tap any line to go there
     lyrics.addEventListener('click', e => {
       const at = speaking ? parts.findIndex(p => p.row?.contains(e.target)) : -1;
-      if (at >= 0) { part = at; startSpeaking(); }
+      if (at >= 0) { part = at; startSpeaking(true); }
     });
     addEventListener('pagehide', () => hush());
   }

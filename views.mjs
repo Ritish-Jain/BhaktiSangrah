@@ -45,7 +45,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}`}
 <header class="bar"><div class="wrap">
 <a class="brand" href="/">${SITE.hi}</a>
 <nav class="mainnav" aria-label="Main">${main}</nav>
-<a class="icon" href="/settings/"${nav === 'settings' ? ' aria-current="page"' : ''} aria-label="Settings">${I.gear}</a>
+${nav === 'settings' ? '<a class="icon" id="closesettings" href="/" aria-label="सेटिंग बंद करें Close settings">✕</a>' : `<a class="icon" href="/settings/" aria-label="Settings">${I.gear}</a>`}
 </div></header>
 <main>${body}</main>
 </body>
@@ -64,10 +64,9 @@ const searchBox = '<input id="q" type="search" autocomplete="off" enterkeyhint="
 const typeLinks = types => `<ul class="types">${types.map(t => `<li><a href="/${t.slug}/">${esc(t.hi)} <span lang="en">${esc(t.en)}</span></a></li>`).join('')}<li><a href="/saved/">पसंदीदा <span lang="en">Favourites</span></a></li></ul>`;
 const godLinks = gods => `<ul class="gods">${gods.map(g => `<li><a href="/${g.slug}/">${emblem(g.hi, g.color, g.icon)}<span class="names"><span class="t-hi">${esc(g.hi)}</span><span class="t-en" lang="en">${esc(g.en)}</span></span></a></li>`).join('')}</ul>`;
 
-export const home = ({ gods, types, notices }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
+export const home = ({ gods, types }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
 <section id="results" class="wrap" aria-live="polite" hidden></section>
 <div id="browse">
-${notices.map(i => `<p class="wrap"><a class="notice" href="${itemUrl(i)}${i.changes.length ? '#sudhar' : ''}">${esc(i.notice.hi)} <span lang="en">${esc(i.notice.en)}</span></a></p>`).join('')}
 <section class="wrap">${heading('देवी-देवता', 'By god')}${godLinks(gods)}</section>
 <section class="wrap">${heading('संग्रह', 'Library')}${typeLinks(types)}</section>
 </div>`;
@@ -111,7 +110,7 @@ ${views.length > 1 ? `<div class="seg" role="group" aria-label="Language">${view
 ${i.changes.length || i.note ? `<details class="wrap fixes" id="sudhar"><summary>${i.changes.length ? `${i.changes.length} पंक्तियों में सुधार <span lang="en">${i.changes.length} corrected lines</span>` : 'टिप्पणी <span lang="en">Note</span>'}</summary>
 ${i.changes.length ? `<ol>${i.changes.map(c => `<li><p><small>प्रचलित <span lang="en">Usual</span></small> ${esc(c.old)}<span lang="hi-Latn">${esc(c.oldEn)}</span></p><p class="now-line"><small>सुधरा हुआ <span lang="en">Corrected</span></small> ${esc(c.now)}<span lang="hi-Latn">${esc(c.nowEn)}</span></p>${c.why ? `<p class="why">${esc(c.why)}<span lang="en">${esc(c.whyEn)}</span></p>` : ''}</li>`).join('')}</ol>` : ''}
 ${i.note ? `<p class="why">${esc(i.note.hi)}<span lang="en">${esc(i.note.en)}</span></p>` : ''}</details>` : ''}
-<article class="wrap lyrics" data-id="${i.id}">
+<article class="wrap lyrics" data-id="${i.id}" data-voice="${esc(JSON.stringify(Object.fromEntries(Object.entries(i.voice || {}).map(([k, x]) => [k, { u: x.u, s: x.s }]))))}">
 ${i.lyrics_hi ? `<section class="hi" lang="${LANG_CODE[i.language] || 'hi'}" aria-label="${esc(label)}">${verses(i.lyrics_hi, i.changes.map(c => c.now))}</section>` : ''}
 ${i.lyrics_en ? `<section class="en" lang="hi-Latn" aria-label="English">${verses(i.lyrics_en, i.changes.map(c => c.nowEn))}</section>` : ''}
 ${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्थ Meaning">${i.meaning.map(m => `<div>${m.verse.length ? `<p class="verse" lang="${LANG_CODE[i.language] || 'hi'}">${m.verse.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : ''}${m.lines.map(l => `<p${l.hi ? '' : ' lang="en"'}>${esc(l.text)}</p>`).join('')}</div>`).join('\n')}</section>` : ''}
@@ -126,6 +125,7 @@ ${i.youtube ? `<section class="wrap audio" id="listen">${heading('सुने�
 <button id="speak" aria-pressed="false" hidden>${I.sound}<span>Listen</span></button>
 <button id="play" aria-pressed="false"><b aria-hidden="true">▶</b> <span>Auto-scroll</span></button>
 <span class="seg speed"><button data-step="speed" data-by="-1" aria-label="Slower">−</button><output data-show="speed" aria-label="Speed"></output><button data-step="speed" data-by="1" aria-label="Faster">+</button></span>
+<span class="seg vspeed"><button data-step="voice" data-by="-1" aria-label="धीमी आवाज़ Slower voice">−</button><output data-show="voice" aria-label="Voice speed"></output><button data-step="voice" data-by="1" aria-label="तेज़ आवाज़ Faster voice">+</button></span>
 <button id="full" aria-pressed="false" aria-label="Full screen" title="Full screen">${I.full}</button></div></div>`;
 };
 

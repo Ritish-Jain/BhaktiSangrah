@@ -5,8 +5,10 @@ A devotional lyrics website with no advertisements. Reading comes first, and pho
 - Prayers are arranged by god and by type (aarti, chalisa, bhajan, stotra, mantra).
 - Each prayer opens in its original script, with a button for English letters, and a Meaning button that
   shows each verse with its meaning in Hindi and English.
-- A YouTube video is at the end of each prayer. There are no MP3 files.
-- Listen: the phone's or computer's own voice reads the prayer line by line, and the line being read is marked.
+- A YouTube video is at the end of each prayer. There are no songs to download.
+- Listen: a recorded Hindi voice reads the prayer and its meaning, and the line being read is marked. Tap a line to go there.
+  The voice can be slowed or quickened (0.6× to 1.6×). A prayer heard once can be heard again without internet. If there is
+  no recording, the phone's or computer's own voice reads.
 - Text size, line spacing, four themes, auto-scroll, full screen, and the screen stays awake while reading.
 - Search in titles, lyrics and tags, in Hindi or English letters.
 - Favourites, recently read and "continue" are kept on each person's own device.
