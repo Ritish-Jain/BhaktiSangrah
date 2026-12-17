@@ -17,8 +17,5 @@
     { "slug": "stotra",  "hi": "स्तोत्र",  "en": "Stotra" },
     { "slug": "mantra",  "hi": "मंत्र",   "en": "Mantra" },
     { "slug": "other",   "hi": "अन्य",    "en": "Other" }
-  ],
-  "pujas": [
-    { "slug": "daily", "hi": "दैनिक पूजा", "en": "Daily puja", "prayers": ["ganesh/jai-ganesh-deva", "hanuman/hanuman-chalisa", "vishnu/om-jai-jagdish-hare"] }
   ]
 }

@@ -70,7 +70,6 @@ export function build(out = path.join(ROOT, 'dist')) {
   }).sort((a, b) => a.title_en.localeCompare(b.title_en));
   const used = k => c => items.some(i => i[k] === c.slug);
   const gods = site.gods.filter(used('god_slug')), types = site.types.filter(used('type_id'));
-  const pujas = site.pujas.map(p => ({ ...p, list: p.prayers.map(id => items.find(i => i.id === id) || (() => { throw new Error(`content/site.json: puja "${p.slug}" uses "${id}", which does not exist.`); })()) }));
 
   // Build next to the old result and swap, so a mistake in a file never leaves half a website
   const tmp = out + '.new';
@@ -81,12 +80,11 @@ export function build(out = path.join(ROOT, 'dist')) {
   const page = (p, o) => { if (!o.noindex) urls.push(p); write(p + 'index.html', v.page({ canonical: base && base + (o.canonicalPath || p), ...o })); };
 
   page('/', { nav: 'home', title: `${v.SITE.hi} | ${v.SITE.en}`, desc: 'Aarti, chalisa, bhajan, stotra and mantra lyrics in Hindi and English.',
-    body: v.home({ gods, types, daily: pujas[0]?.list.length && { href: v.pujaUrl(pujas[0], pujas[0].list[0]), n: pujas[0].list.length } }) });
+    body: v.home({ gods, types }) });
   page('/library/', { nav: 'library', title: `Library | ${v.SITE.en}`, desc: 'All prayers.', body: v.library({ gods, types, items }) });
   page('/saved/', { nav: 'saved', title: `Saved | ${v.SITE.en}`, body: v.saved(), noindex: true });
   page('/settings/', { nav: 'settings', title: `Settings | ${v.SITE.en}`, body: v.settings(), noindex: true });
   page('/offline/', { title: `Offline | ${v.SITE.en}`, body: v.offline(), noindex: true });
-  page('/puja/', { nav: 'puja', title: `Puja | ${v.SITE.en}`, desc: 'Prayers in order for puja.', body: v.pujas({ cols: pujas }) });
   for (const c of [...gods, ...types]) page(`/${c.slug}/`, { nav: 'library', title: `${c.hi} | ${c.en} lyrics in Hindi and English`, desc: `${c.en}: lyrics in Hindi and English.`,
     body: v.category({ ...c, kind: gods.includes(c) ? 'god' : 'type' }, gods.includes(c) ? types : gods, items) });
 
@@ -96,15 +94,10 @@ export function build(out = path.join(ROOT, 'dist')) {
     const line = items.filter(x => x.god_id === i.god_id), at = line.indexOf(i);
     reader(v.itemUrl(i), i, { prev: line[at - 1], next: line[at + 1] });
   }
-  for (const p of pujas) {
-    page(`/puja/${p.slug}/`, { nav: 'puja', title: `${p.hi} | ${v.SITE.en}`, desc: p.en, body: v.puja({ col: p }) });
-    p.list.forEach((i, n) => reader(v.pujaUrl(p, i), i, { prev: p.list[n - 1], next: p.list[n + 1], seq: { ...p, at: n + 1, of: p.list.length } }, { noindex: true, canonicalPath: v.itemUrl(i) }));
-  }
   write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));
   write('/index.json', JSON.stringify({
     items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: !!i.youtube,
       x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en].join(' ').replace(/\s+/g, ' ') })),
-    pujas: pujas.map(p => [`/puja/${p.slug}/`, ...p.list.map(i => v.pujaUrl(p, i))]),
   }));
   write('/robots.txt', `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
   if (base) write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);

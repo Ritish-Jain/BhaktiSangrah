@@ -38,7 +38,7 @@ To change or remove a prayer, edit or delete its file.
 paste the text and press **Commit changes**. The website updates by itself in about a minute.
 If something in the file is wrong, the website stays as it was, and the Vercel build log says which file and why.
 
-## Gods, types and the daily puja
+## Gods and types
 
 These are in `content/site.json`. To add a god, add a line there and make a folder in `content` with the same `slug`.
 The order there is the order on the website.

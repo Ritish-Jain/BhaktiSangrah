@@ -34,10 +34,6 @@ svg { display: block; flex: none; }
 .cover p + p { color: var(--muted); font-size: 1.0625rem; }
 #q, #pick { width: 100%; min-height: 52px; margin-top: 1.5rem; padding: .6rem 1.1rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--gold); border-radius: 8px; }
 #q::placeholder, #pick::placeholder { color: var(--muted); opacity: 1; }
-.daily { display: flex; align-items: center; gap: 1.1rem; margin-top: 1.25rem; padding: 1.1rem 1.35rem; color: var(--on); background: var(--accent); border-radius: 8px; text-decoration: none; }
-.daily:hover { filter: brightness(1.08); }
-.daily svg { width: 38px; height: 38px; }
-.daily strong { display: block; font: 400 1.55rem/1.4 var(--read); }
 
 section.wrap { margin-top: 2.5rem; }
 section h2 { font: 400 1.5rem/1.4 var(--read); padding-bottom: .35rem; border-bottom: 4px double var(--gold); }
@@ -142,8 +138,6 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .drag .grip { cursor: grabbing; }
 .pickrow { display: flex; align-items: center; gap: 1rem; width: 100%; padding: .7rem .2rem; text-align: left; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); }
 .pickrow .tag { font-size: 1.7rem; color: var(--accent); }
-.flame { color: var(--accent); }
-.daily .flame { color: inherit; }
 
 @media (max-width: 46rem) {
   .mainnav { position: fixed; inset: auto 0 0; z-index: 2; justify-content: space-around; background: var(--surface); border-top: 1px solid var(--gold); padding-bottom: env(safe-area-inset-bottom); }

@@ -9,7 +9,6 @@ A devotional lyrics website with no advertisements. Reading comes first, and pho
 - Text size, line spacing, four themes, auto-scroll, full screen, and the screen stays awake while reading.
 - Search in titles, lyrics and tags, in Hindi or English letters.
 - Favourites, recently read and "continue" are kept on each person's own device.
-- Daily puja: prayers in order, with previous and next.
 - Saved: a daily routine. Add prayers, drag them into order, and read them one after another. Kept on that device only.
 - WhatsApp share, offline reading, and it can be installed on a phone.
 - Everyone can read. There is no login and no admin page: the owner changes the text files in `content`, and the

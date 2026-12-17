@@ -25,7 +25,7 @@ function merge(a, b) {
 }
 // All prayers, for search, recently read and saved lists
 let indexP;
-const index = () => indexP ??= fetch('/index.json').then(r => { if (!r.ok || r.redirected) throw 0; return r.json(); }).catch(() => { indexP = undefined; return { items: [], pujas: [] }; });
+const index = () => indexP ??= fetch('/index.json').then(r => { if (!r.ok || r.redirected) throw 0; return r.json(); }).catch(() => { indexP = undefined; return { items: [] }; });
 const list = (items, href = i => i.u) => {
   const ul = el('ul', 'list');
   for (const i of items) {
@@ -263,7 +263,7 @@ const keep = async urls => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
   navigator.serviceWorker.ready.then(async () => {
-    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/puja/', '/settings/', '/offline/', '/index.json', ...await icons()];
+    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/settings/', '/offline/', '/index.json', ...await icons()];
     if (lyrics?.dataset.id) want.push(location.pathname);
     const have = await Promise.all(want.map(u => c.match(u)));
     await keep(want.filter((_, i) => !have[i]));
@@ -275,9 +275,9 @@ saveAll?.addEventListener('click', async () => {
   if (!window.caches) { out.textContent = 'This needs a secure (https) address.'; return; }
   saveAll.disabled = true; out.textContent = 'Saving…';
   try {
-    const { items, pujas } = await index();
+    const { items } = await index();
     const n = await keep(items.map(i => i.u));
-    await keep(['/', '/library/', '/saved/', '/puja/', '/settings/', '/index.json', ...pujas.flatMap(p => p), ...await icons()]);
+    await keep(['/', '/library/', '/saved/', '/settings/', '/index.json', ...await icons()]);
     out.textContent = `${n} prayers can now be read without internet on this device.`;
   } catch { out.textContent = 'Could not save everything. Check the internet connection and try again.'; }
   saveAll.disabled = false;

@@ -5,7 +5,6 @@ const LANG_LABEL = { Hindi: 'हिन्दी', Sanskrit: 'संस्कृ�
 const LANG_CODE = { Hindi: 'hi', Sanskrit: 'sa', Prakrit: 'pra', Gujarati: 'gu', Marathi: 'mr', Punjabi: 'pa', English: 'en' };
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const itemUrl = i => `/${i.god_slug}/${i.slug}/`;
-export const pujaUrl = (c, i) => `/puja/${c.slug}/${i.slug}/`;
 export const youtubeId = s => /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})(?![\w-])/.exec(s || '')?.[1] || '';
 const seg = new Intl.Segmenter('hi', { granularity: 'grapheme' });
 export const initial = s => seg.segment(s)[Symbol.iterator]().next().value?.segment || '';
@@ -15,14 +14,13 @@ const I = {
   home: ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),
   book: ic('<path d="M12 6C9.500 4.500 6.500 4 3 4.500V19c3.500-.500 6.500 0 9 1.500 2.500-1.500 5.500-2 9-1.500V4.500C17.500 4 14.500 4.500 12 6zM12 6v14"/>'),
   heart: ic('<path d="M12 20C6 15.700 3 12.700 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.700-3 6.700-9 11z"/>'),
-  puja: ic('<path d="M12 3c2.500 3 3.500 4.700 3.500 6.500a3.500 3.500 0 0 1-7 0C8.500 7.700 9.500 6 12 3zM3 15h18c-1 4-4.500 6-9 6s-8-2-9-6z"/>'),
   full: ic('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
   gear: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
 };
 
 export function page({ title, desc = '', body, canonical, reader, view, nav, noindex }) {
   const link = (href, icon, text, key) => `<a href="${href}"${nav === key ? ' aria-current="page"' : ''}>${icon}<span>${text}</span></a>`;
-  const main = [link('/', I.home, 'Home', 'home'), link('/library/', I.book, 'Library', 'library'), link('/saved/', I.heart, 'Saved', 'saved'), link('/puja/', I.puja, 'Puja', 'puja')].join('');
+  const main = [link('/', I.home, 'Home', 'home'), link('/library/', I.book, 'Library', 'library'), link('/saved/', I.heart, 'Saved', 'saved')].join('');
   return `<!doctype html>
 <html lang="hi">
 <head>
@@ -55,7 +53,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}`}
 
 // The god's picture, or the first letter of the name when there is no picture
 const emblem = (name, color, icon) => `<span class="emblem" style="--god:${esc(color)}" aria-hidden="true">${icon ? `<img src="${esc(icon)}" alt="" width="46" height="46">` : esc(initial(name))}</span>`;
-const row = (i, tag, href) => `<li><a href="${href || itemUrl(i)}">${emblem(i.god_hi, i.color, i.icon)}
+const row = (i, tag) => `<li><a href="${itemUrl(i)}">${emblem(i.god_hi, i.color, i.icon)}
 <span class="names"><span class="t-hi">${esc(i.title_hi)}</span><span class="t-en" lang="en">${esc(i.title_en)}</span></span><span class="tag">${esc(tag)}${i.youtube ? ' <span title="Video">♪</span>' : ''}</span></a></li>`;
 const list = (items, tag = i => i.type_hi) => `<ul class="list">${items.map(i => row(i, tag(i))).join('')}</ul>`;
 const heading = (hi, en) => `<h2>${esc(hi)} <span lang="en">${esc(en)}</span></h2>`;
@@ -64,10 +62,9 @@ const searchBox = '<input id="q" type="search" autocomplete="off" enterkeyhint="
 const typeLinks = types => `<ul class="types">${types.map(t => `<li><a href="/${t.slug}/">${esc(t.hi)} <span lang="en">${esc(t.en)}</span></a></li>`).join('')}<li><a href="/saved/">पसंदीदा <span lang="en">Favourites</span></a></li></ul>`;
 const godLinks = gods => `<ul class="gods">${gods.map(g => `<li><a href="/${g.slug}/">${emblem(g.hi, g.color, g.icon)}<span class="names"><span class="t-hi">${esc(g.hi)}</span><span class="t-en" lang="en">${esc(g.en)}</span></span></a></li>`).join('')}</ul>`;
 
-export const home = ({ gods, types, daily }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
+export const home = ({ gods, types }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
 <section id="results" class="wrap" aria-live="polite" hidden></section>
 <div id="browse">
-${daily ? `<div class="wrap"><a class="daily" href="${daily.href}"><span class="flame">${I.puja}</span><span><strong>दैनिक पूजा शुरू करें</strong><span lang="en">Start daily puja · ${daily.n} ${daily.n === 1 ? 'prayer' : 'prayers'}</span></span></a></div>` : ''}
 <section class="wrap" id="recent" hidden>${heading('हाल में पढ़ा', 'Recently read')}<div></div></section>
 <section class="wrap">${heading('संग्रह', 'Library')}${typeLinks(types)}</section>
 <section class="wrap">${heading('देवी-देवता', 'By god')}${godLinks(gods)}</section>
@@ -98,12 +95,11 @@ const verses = text => text.trim().split(/\n\s*\n/).map(b => {
   return heads.map(h => `<h3>${esc(h.replace(/^#+\s*/, ''))}</h3>`).join('') + (rest.length ? `<p>${rest.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : '');
 }).join('\n');
 
-export const reader = (i, { prev, next, seq } = {}) => {
+export const reader = (i, { prev, next } = {}) => {
   const label = LANG_LABEL[i.language] || LANG_LABEL.Hindi;
   const views = [...(i.lyrics_hi ? [['hi', label]] : []), ...(i.lyrics_en ? [['en', 'English']] : []), ...(i.meaning.length ? [['meaning', 'Meaning']] : [])];
-  const url = x => seq ? pujaUrl(seq, x) : itemUrl(x);
-  const step = (x, cls, hi, en) => x ? `<a class="${cls}" href="${url(x)}"><small>${hi} <span lang="en">${en}</span></small>${esc(x.title_hi)}</a>` : '';
-  return `<div class="top wrap title"><div class="line"><a class="back" href="${seq ? `/puja/${seq.slug}/` : `/${i.god_slug}/`}">${esc(seq ? `${seq.hi} ${seq.at}/${seq.of}` : i.god_hi)}</a>
+  const step = (x, cls, hi, en) => x ? `<a class="${cls}" href="${itemUrl(x)}"><small>${hi} <span lang="en">${en}</span></small>${esc(x.title_hi)}</a>` : '';
+  return `<div class="top wrap title"><div class="line"><a class="back" href="/${i.god_slug}/">${esc(i.god_hi)}</a>
 <span class="icons"><button id="fav" class="icon" aria-pressed="false" aria-label="पसंदीदा Favourite" title="Favourite">${I.heart}</button></span></div>
 <h1>${esc(i.title_hi)}</h1><p lang="en">${esc(i.title_en)}${i.author ? ` · ${esc(i.author)}` : ''}</p>
 <button id="resume" class="btn" hidden>जहाँ छोड़ा था वहीं से पढ़ें <span lang="en">Continue</span></button></div>
@@ -118,9 +114,8 @@ ${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्�
 <div class="after">
 ${i.youtube ? `<section class="wrap audio" id="listen">${heading('सुनें', 'Listen')}
 <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${i.youtube}?rel=0" title="${esc(i.title_en)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p><a href="https://www.youtube.com/watch?v=${i.youtube}" target="_blank" rel="noopener">YouTube पर खोलें <span lang="en">Open in YouTube</span></a></p></section>` : ''}
-<nav class="wrap steps" aria-label="More prayers">${step(prev, 'prev', '← पिछला', 'Previous')}${step(next, 'next', 'अगला →', 'Next')}
-${seq && !next ? '<p class="done">पूजा सम्पन्न हुई 🙏 <span lang="en">Your puja is complete.</span></p>' : ''}</nav>
-<p class="wrap links"><a href="${seq ? '/puja/' : '/library/'}">${seq ? 'All puja sequences' : 'Back to library'}</a><a id="wa" target="_blank" rel="noopener" href="https://wa.me/" data-path="${itemUrl(i)}" data-title="${esc(`${i.title_hi} | ${i.title_en}`)}">Share on WhatsApp</a></p>
+<nav class="wrap steps" aria-label="More prayers">${step(prev, 'prev', '← पिछला', 'Previous')}${step(next, 'next', 'अगला →', 'Next')}</nav>
+<p class="wrap links"><a href="/library/">Back to library</a><a id="wa" target="_blank" rel="noopener" href="https://wa.me/" data-path="${itemUrl(i)}" data-title="${esc(`${i.title_hi} | ${i.title_en}`)}">Share on WhatsApp</a></p>
 </div>
 <div class="controls" role="group" aria-label="Reading controls"><div class="wrap">
 <button id="play" aria-pressed="false"><b aria-hidden="true">▶</b> <span>Auto-scroll</span></button>
@@ -133,10 +128,6 @@ export const saved = () => `${top('पसंदीदा', 'Saved prayers')}
 <section class="wrap"><ul class="list num" id="savedlist"></ul><p class="empty" id="savedempty" hidden>अभी कुछ नहीं है। <span lang="en">Nothing saved yet. Add prayers below.</span></p>
 <p class="soft">क्रम बदलने के लिए ≡ को पकड़कर खींचें। <span lang="en">Drag ≡ to change the order.</span></p></section>
 <section class="wrap">${heading('पाठ जोड़ें', 'Add prayers')}<input id="pick" type="search" autocomplete="off" aria-label="खोजें Search" placeholder="Search aarti, bhajan, mantra…"><ul class="list" id="picklist"></ul></section>`;
-export const pujas = ({ cols }) => `${top('पूजा क्रम', 'Puja sequences')}<section class="wrap">${cols.length ? `<ul class="list">${cols.map(c => `<li><a href="/puja/${c.slug}/"><span class="names"><span class="t-hi">${esc(c.hi)}</span><span class="t-en" lang="en">${c.list.length} ${c.list.length === 1 ? 'prayer' : 'prayers'}</span></span><span class="tag">${esc(c.en)}</span></a></li>`).join('')}</ul>` : '<p class="empty">No puja sequences yet.</p>'}</section>`;
-export const puja = ({ col }) => `${top(col.hi, `${col.list.length} ${col.list.length === 1 ? 'prayer' : 'prayers'} in order`, col.list.length ? `<a class="btn" href="${pujaUrl(col, col.list[0])}">शुरू करें <span lang="en">Start</span></a>` : '')}
-<section class="wrap">${col.list.length ? `<ol class="list num">${col.list.map(i => row(i, i.type_hi, pujaUrl(col, i))).join('')}</ol>` : '<p class="empty">This sequence is empty.</p>'}
-<p class="links"><a href="/puja/">All puja sequences</a></p></section>`;
 
 export const settings = () => `${top('सेटिंग', 'Settings')}
 <section class="wrap narrow"><h2>Reading</h2>${prefs()}
