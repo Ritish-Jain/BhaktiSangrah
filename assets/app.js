@@ -383,6 +383,16 @@ if (lyrics) {
   if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(`${wa.dataset.title}\n${location.origin}${wa.dataset.path}`);
 }
 
+// Ask for a new prayer. It becomes an issue in the private GitHub project, so only its owner can send one.
+$('#ask')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#askname').value.trim(), link = $('#asklink').value.trim();
+  if (!name && !link) { $('#ask-note').textContent = 'नाम या लिंक लिखें। Please write a name or a link. For a photo, write any name.'; return $('#askname').focus(); }
+  const body = `Name: ${name || '-'}\nLink: ${link || '-'}\n\nPhoto (if any), add below:\n\n`;
+  const to = `/Ritish-Jain/BhaktiSangrah/issues/new?title=${encodeURIComponent('Add prayer: ' + (name || link))}&body=${encodeURIComponent(body)}`;
+  location.href = 'https://github.com/login?return_to=' + encodeURIComponent(to); // the sign-in page goes straight on when already signed in
+});
+
 // Offline copies (needs https, or localhost)
 const icons = async () => [...new Set((await index()).items.map(i => i.p).filter(Boolean))];
 const keep = async urls => {

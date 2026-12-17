@@ -32,8 +32,8 @@ svg { display: block; flex: none; }
 .cover h1 { font-size: clamp(3rem, 13vw, 4.75rem); line-height: 1.35; color: var(--accent); }
 .cover p { font-size: 1.15rem; }
 .cover p + p { color: var(--muted); font-size: 1.0625rem; }
-#q, #pick { width: 100%; min-height: 52px; margin-top: 1.5rem; padding: .6rem 1.1rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--gold); border-radius: 8px; }
-#q::placeholder, #pick::placeholder { color: var(--muted); opacity: 1; }
+#q, #pick, #ask input { width: 100%; min-height: 52px; margin-top: 1.5rem; padding: .6rem 1.1rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--gold); border-radius: 8px; }
+#q::placeholder, #pick::placeholder, #ask input::placeholder { color: var(--muted); opacity: 1; }
 
 section.wrap { margin-top: 2.5rem; }
 section h2 { font: 400 1.5rem/1.4 var(--read); padding-bottom: .35rem; border-bottom: 4px double var(--gold); }
@@ -142,6 +142,8 @@ body:not(.scrolling) .speed, .scrolling #speak, body:not(.speaking) .vspeed, .sp
 .btn:disabled { opacity: .6; cursor: progress; }
 .narrow { max-width: 42rem; }
 .narrow > h2 { margin-top: 2.5rem; margin-bottom: 1rem; }
+#ask input { margin: .3rem 0 1.1rem; }
+#ask .soft { margin-top: .8rem; }
 .narrow > h2:first-child { margin-top: 0; }
 #savedbar { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; color: var(--muted); }
 #savedlist li { display: flex; align-items: center; background: var(--bg); border-bottom: 1px solid var(--line); }

@@ -6,7 +6,10 @@ Website: https://mybhaktisangrah.vercel.app
 
 ## Add a prayer
 
-Each prayer is one text file: `content/<god>/<name>.txt`. The file name becomes the web address, so use
+**The easy way:** on the website open Settings, **Add a prayer**, write its name or a link, and press Create on the
+GitHub page that opens (a photo can be added there). Then ask Claude to "add the requested prayers".
+
+Or do it by hand. Each prayer is one text file: `content/<god>/<name>.txt`. The file name becomes the web address, so use
 small English letters, numbers and `-`. Example, `content/krishna/my-bhajan.txt`:
 
     title_hi: मेरा भजन
