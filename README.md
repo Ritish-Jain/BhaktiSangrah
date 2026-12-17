@@ -1,78 +1,88 @@
 # भक्ति संग्रह · BhaktiSangrah
 
-Aarti, chalisa, bhajan, stotra and mantra lyrics in Hindi and English letters, with a YouTube video at the end.
+A mobile-first devotional lyrics website: 21 aartis, chalisas, bhajans, stotras and mantras in Hindi and English letters,
+with the meaning of every verse, a voice that reads along, and full offline reading.
 
-Website: https://mybhaktisangrah.vercel.app
+**Live: [mybhaktisangrah.vercel.app](https://mybhaktisangrah.vercel.app)**
 
-## Add a prayer
+| Home | Listen, line by line | Meaning | Saved, in dark theme |
+| --- | --- | --- | --- |
+| ![Home page with gods listed by picture](docs/home.webp) | ![Hanuman Chalisa with the line being read marked](docs/listen.webp) | ![Each verse with its meaning in Hindi and English](docs/meaning.webp) | ![Saved prayers with handles to reorder them](docs/saved.webp) |
 
-**The easy way:** on the website open Settings, **Add a prayer**, write its name or a link, and press Create on the
-GitHub page that opens (a photo can be added there). Then ask Claude to "add the requested prayers".
+## Why
 
-Or do it by hand. Each prayer is one text file: `content/<god>/<name>.txt`. The file name becomes the web address, so use
-small English letters, numbers and `-`. Example, `content/krishna/my-bhajan.txt`:
+Most lyrics websites are crowded with advertisements, hard to read on a phone and useless without a signal. This one is built
+for someone holding a phone during prayer: large text, nothing in the way, and it works without internet.
 
-    title_hi: मेरा भजन
-    title_en: Mera Bhajan
-    type: bhajan
-    youtube: https://www.youtube.com/watch?v=VIDEO_ID
+## What it does
 
-    # मुखड़ा | Mukhda
-    पहली पंक्ति हिन्दी में
-    दूसरी पंक्ति हिन्दी में
-    Pehli pankti Hindi mein
-    Doosri pankti Hindi mein
+- **Read** in Hindi, in English letters, or with the meaning below each verse. Text size, line spacing, four themes,
+  auto-scroll, full screen, and the screen stays awake.
+- **Listen** to a recorded Hindi voice. The line being read is marked, a tap on any line jumps there, and the speed goes
+  from 0.6× to 1.6×.
+- **Search** titles, gods and lyrics in either script. Spelling is forgiving: "arti" finds "aarti", "shree" finds "shri".
+- **Save** prayers for a daily routine, drag them into order, and read them one after another.
+- **Offline** reading of every prayer opened before, or of all of them at once. It can be added to a phone's home screen.
 
-    अगला पद यहाँ
-    Agla pad yahan
+## How it is built
 
-- `title_hi`, `title_en` and `type` are needed. Types: `aarti`, `chalisa`, `bhajan`, `stotra`, `mantra`, `other`.
-- Optional top lines: `youtube`, `author`, `tags`, and `language` (such as `Sanskrit`; Hindi if left out).
-- Leave an empty line after the top lines, and between verses.
-- A line starting with `#` is a heading, Hindi and English separated by `|`.
-- Leave out all the English lines and they are written for you by simple spelling rules. Check the result.
-- To add meanings, put `---` alone between two empty lines. After it, write one small block for each verse, in the same
-  order: a line in Hindi, then a line in English (either one is enough). Leave an empty line between blocks. Each verse
-  is then shown with its meaning below it.
+| Part | Choice |
+| --- | --- |
+| Website | Static HTML from a Node.js generator, plain JavaScript and CSS, no framework and no npm packages |
+| Content | One plain text file per prayer, checked at build time |
+| Offline | Service worker, Cache API and web app manifest |
+| Voice | Kokoro-82M speech model run on a computer beforehand; the Web Speech API as the fallback |
+| Hosting | Vercel, published on every push to `main` |
 
-- When you correct a line, you can show what it was before. Just below the corrected Hindi line, write
-  `~ old line | old line in English letters | why | why in English`. A box on the page then lists the corrections.
-- `note: Hindi | English` in the top lines adds a note to that box.
+```
+content/*.txt ──► build.mjs ──► dist/ ──► Vercel ──► browser + service worker
+voice/*.m4a   ──────▲
+```
 
-To change or remove a prayer, edit or delete its file.
+The website is about 1,000 lines of code. The longest page, the Hanuman Chalisa with its meanings, is a 12 KB download,
+and the whole page script is 9 KB (compressed).
 
-**On GitHub, without any program:** open the god's folder in `content`, choose **Add file**, **Create new file**,
-paste the text and press **Commit changes**. The website updates by itself in about a minute.
-If something in the file is wrong, the website stays as it was, and the Vercel build log says which file and why.
+## Interesting problems
 
-## Gods and types
+**Pronouncing Hindi and Sanskrit.** Hindi drops many short "a" sounds that are written (राम is "Ram"), while Sanskrit keeps
+them. Standard text-to-speech gets both wrong in old devotional language. The recording tool has its own spelling-to-sound
+rules for each language and uses them wherever they disagree with eSpeak NG. Code: [`tools/voice`](tools/voice).
 
-These are in `content/site.json`. To add a god, add a line there and make a folder in `content` with the same `slug`.
-The order there is the order on the website.
+**Keeping voice and text together.** The build compares each recording with the present words. If a line was edited later, that
+recording is left out and the phone's own voice takes over, so the site never reads something other than what is on the screen.
 
-The small round picture of a god is `content/<god>/icon.webp` (`icon.png` or `icon.jpg` also work). To change it, put a
-square picture there, about 150 × 150 pixels, and remove the old one. With no picture, the first letter of the name is shown.
+**Working on a weak signal.** Pages come from the network first, but a saved copy is shown if the network takes more than three
+seconds. If a recording stalls, reading carries on from the same line with the device's voice.
 
-The pictures are cut from old prints on Wikimedia Commons that are marked public domain there:
-- Ganesh: [Ravi Varma Press, c. 1910](https://commons.wikimedia.org/wiki/File:Ganesh_himself_has_two_wives,_Riddhi_and_Siddhi,_as_in_this_domestic_pose_from_the_Ravi_Varma_Press,_c.1910.jpg)
-- Ram: [Ramapanchayan, Raja Ravi Varma](https://commons.wikimedia.org/wiki/File:Ramapanchayan,_Raja_Ravi_Varma_%28Lithograph%29.jpg)
-- Hanuman: [Ravi Varma Press, 1910s](https://commons.wikimedia.org/wiki/File:Hanuman_fetches_the_herb-bearing_mountain,_in_a_print_from_the_Ravi_Varma_Press,_1910%27s.jpg)
-- Krishna: [Introducing Radha to Krishna, Raja Ravi Varma](https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma,_Introducing_Radha_to_Krishna.jpg)
-- Shiv: [Shiva Parvati Ganesha](https://commons.wikimedia.org/wiki/File:Shiva_Parvati_Ganesha.jpg)
-- Durga: [Durga, Raja Ravi Varma](https://commons.wikimedia.org/wiki/File:Durga_by_Raja_Ravi_Varma.jpg)
-- Lakshmi: [Lakshmi, Ravi Varma Press](https://commons.wikimedia.org/wiki/File:Lakshmi,_by_Raja_Ravi_Varma_and_Ravi_Varma_Press,_1930s.jpg)
-- Vishnu: [Garuda Vahan Vishnu, Ravi Varma studio, c. 1910s](https://commons.wikimedia.org/wiki/File:%22Garuda_Vahan_Vishnu,%22_from_the_Ravi_Varma_studio,_c.1910%27s_Source-_ebay,_Oct._2009.jpg)
-- Mahavir: [Shri Mahavira Swami](https://commons.wikimedia.org/wiki/File:Shri_Mahavira_Swami.jpg)
+**Mistakes by a non-programmer.** Content is edited by hand, so the build explains problems in plain words, naming the file and
+what is wrong. A failed build never replaces the working website.
 
-## The Listen voice
+**Privacy and safety.** The site has no accounts, no trackers and no database, and sets no cookies of its own. Saved prayers and settings stay on the device, and
+a strict Content Security Policy blocks outside scripts.
 
-The recordings are in `voice/`. A new prayer, or one whose words you change, is read by the visitor's phone until it is
-recorded again. Everything else works as usual, so you can edit freely. How to record: [tools/voice](tools/voice/README.md).
-
-## See it on your computer first
+## Run it
 
 Needs Node.js 22 or newer. There is nothing to install.
 
-    npm start
+```
+npm start        # http://localhost:3000, rebuilds when a file changes
+npm run build    # writes the website to dist/
+```
 
-Open http://localhost:3000. It updates when you save a file; refresh the page. Press Ctrl+C to stop.
+## Project map
+
+| Path | What is there |
+| --- | --- |
+| `content/` | The prayers, gods and types |
+| `build.mjs`, `views.mjs` | The generator and its page templates |
+| `translit.js` | Hindi script to English letters |
+| `assets/` | Styles, page script, service worker, fonts |
+| `voice/`, `tools/voice/` | The recordings, and the tool that makes them |
+
+More: [adding and editing prayers](GUIDE.md) · [requirements](REQUIREMENTS.md) · [recording the voice](tools/voice/README.md)
+
+## Credits
+
+The prayers are traditional. Pictures of the gods are from old prints marked public domain on Wikimedia Commons, listed in the
+[guide](GUIDE.md#gods-and-types). Voice: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0). Fonts: Mukta and
+Tiro Devanagari Hindi. Videos are played from YouTube and belong to their channels.

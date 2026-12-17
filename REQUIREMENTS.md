@@ -16,7 +16,7 @@ A devotional lyrics website with no advertisements. Reading comes first, and pho
 - WhatsApp share, offline reading, and it can be put on a phone's home screen (Settings shows how).
 - Settings has a form to ask for a new prayer by name, link or photo. It opens the private GitHub project, so only the owner can send.
 - Everyone can read. There is no login and no admin page: the owner changes the text files in `content`, and the
-  website updates by itself. See [README.md](README.md).
+  website updates by itself. See [GUIDE.md](GUIDE.md).
 
 ## Content rules
 
