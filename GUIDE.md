@@ -64,6 +64,9 @@ The pictures are cut from old prints on Wikimedia Commons that are marked public
 - Lakshmi: [Lakshmi, Ravi Varma Press](https://commons.wikimedia.org/wiki/File:Lakshmi,_by_Raja_Ravi_Varma_and_Ravi_Varma_Press,_1930s.jpg)
 - Vishnu: [Garuda Vahan Vishnu, Ravi Varma studio, c. 1910s](https://commons.wikimedia.org/wiki/File:%22Garuda_Vahan_Vishnu,%22_from_the_Ravi_Varma_studio,_c.1910%27s_Source-_ebay,_Oct._2009.jpg)
 - Mahavir: [Shri Mahavira Swami](https://commons.wikimedia.org/wiki/File:Shri_Mahavira_Swami.jpg)
+- Parshvanath: [Cosmic Parsvanatha, Minneapolis Institute of Art](https://commons.wikimedia.org/wiki/File:Unknown_artist,_India_-_Cosmic_Parsvanatha_-_97.77_-_Minneapolis_Institute_of_Art.jpg)
+- Adinath: [The Tirthankara Adinatha, Cleveland Museum of Art](https://commons.wikimedia.org/wiki/File:Anonymous_-_The_Tirthankara_Adinatha_(Risabha)_-_1983.1047_-_Cleveland_Museum_of_Art.tiff)
+- Jain prayers: the hand from the [Jain emblem](https://commons.wikimedia.org/wiki/File:Jain_emblem.jpg) (CC0)
 
 ## The Listen voice
 
