@@ -6,7 +6,7 @@ import * as v from './views.mjs';
 import { transliterate } from './translit.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube'];
+const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube', 'note', 'notice'];
 const INDIC = /[\u0900-\u0DFF]/;
 
 function readPrayer(file, god, types) {
@@ -29,13 +29,17 @@ function readPrayer(file, god, types) {
 
   // After a line with only ---, everything is the meaning
   const cut = rest.findIndex(b => b.trim() === '---'), blocks = cut < 0 ? rest : rest.slice(0, cut);
-  const hi = [], en = [];
+  const hi = [], en = [], changes = [];
+  const pair = s => s ? (([h, e = '']) => ({ hi: h.trim(), en: e.trim() }))(s.split('|')) : null;
   for (const b of blocks) {
-    const h = [], e = [];
+    const h = [], e = [], fixed = [], words = x => x.filter(l => !l.startsWith('#'));
     for (const l of b.split('\n').map(l => l.trim()).filter(Boolean)) {
-      if (l.startsWith('#')) { const [x, y] = l.slice(1).split('|'); h.push('# ' + x.trim()); e.push('# ' + (y || transliterate(x)).trim()); }
+      // "~ old line | in English letters | why | why in English" under a line that was corrected
+      if (l.startsWith('~')) { if (!words(h).length) fail('a line with ~ must come just below the corrected line.'); fixed.push([words(h).length - 1, l.slice(1).split('|').map(x => x.trim())]); }
+      else if (l.startsWith('#')) { const [x, y] = l.slice(1).split('|'); h.push('# ' + x.trim()); e.push('# ' + (y || transliterate(x)).trim()); }
       else (INDIC.test(l) ? h : e).push(l);
     }
+    for (const [n, [old, oldEn = '', why = '', whyEn = '']] of fixed) changes.push({ old, oldEn, why, whyEn, now: words(h)[n], nowEn: words(e)[n] || '' });
     if (h.length) hi.push(h.join('\n'));
     if (e.length) en.push(e.join('\n'));
   }
@@ -48,7 +52,7 @@ function readPrayer(file, god, types) {
   const meaning = cut < 0 ? [] : rest.slice(cut + 1).map(b => b.trim()).filter(Boolean), lines = b => b.split('\n').filter(l => !l.startsWith('#'));
   const of = (hi.length ? hi : en).map(lines).filter(b => b.length), paired = of.length === meaning.length;
   if (meaning.length && !paired) console.warn(`Note: ${name} has ${of.length} verses and ${meaning.length} meanings, so the meanings are shown without the verses.`);
-  return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', language, youtube, lyrics_hi, lyrics_en,
+  return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', note: pair(m.note), notice: pair(m.notice), changes, language, youtube, lyrics_hi, lyrics_en,
     meaning: meaning.map((m, n) => ({ verse: paired ? of[n] : [], lines: lines(m).map(l => ({ text: l.trim(), hi: INDIC.test(l) })) })), god, type,
     god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, type_id: type.slug, type_hi: type.hi, type_en: type.en };
 }
@@ -80,7 +84,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   const page = (p, o) => { if (!o.noindex) urls.push(p); write(p + 'index.html', v.page({ canonical: base && base + (o.canonicalPath || p), ...o })); };
 
   page('/', { nav: 'home', title: `${v.SITE.hi} | ${v.SITE.en}`, desc: 'Aarti, chalisa, bhajan, stotra and mantra lyrics in Hindi and English.',
-    body: v.home({ gods, types }) });
+    body: v.home({ gods, types, notices: items.filter(i => i.notice) }) });
   page('/library/', { nav: 'library', title: `Library | ${v.SITE.en}`, desc: 'All prayers.', body: v.library({ gods, types, items }) });
   page('/saved/', { nav: 'saved', title: `Saved | ${v.SITE.en}`, body: v.saved(), noindex: true });
   page('/recent/', { nav: 'recent', title: `Recently read | ${v.SITE.en}`, body: v.recent(), noindex: true });
@@ -98,7 +102,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));
   write('/index.json', JSON.stringify({
     items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: !!i.youtube,
-      x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en].join(' ').replace(/\s+/g, ' ') })),
+      x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en, ...i.changes.flatMap(c => [c.old, c.oldEn])].join(' ').replace(/\s+/g, ' ') })),
   }));
   write('/robots.txt', `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
   if (base) write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);

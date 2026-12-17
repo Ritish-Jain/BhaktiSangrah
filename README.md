@@ -32,6 +32,11 @@ small English letters, numbers and `-`. Example, `content/krishna/my-bhajan.txt`
   order: a line in Hindi, then a line in English (either one is enough). Leave an empty line between blocks. Each verse
   is then shown with its meaning below it.
 
+- When you correct a line, you can show what it was before. Just below the corrected Hindi line, write
+  `~ old line | old line in English letters | why | why in English`. A box on the page then lists the corrections.
+- `note: Hindi | English` in the top lines adds a note to that box. `notice: Hindi | English` puts a link to the prayer
+  on the home page. Remove the line to take it away.
+
 To change or remove a prayer, edit or delete its file.
 
 **On GitHub, without any program:** open the god's folder in `content`, choose **Add file**, **Create new file**,

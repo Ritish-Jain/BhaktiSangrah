@@ -2,6 +2,8 @@ title_hi: श्री हनुमान चालीसा
 title_en: Shri Hanuman Chalisa
 type: chalisa
 author: Goswami Tulsidas
+notice: हनुमान चालीसा की 4 पंक्तियों में सुधार देखें | See 4 corrected lines in the Hanuman Chalisa
+note: ये 4 पंक्तियाँ जगद्गुरु रामभद्राचार्य जी के बताए पाठ के अनुसार हैं (आगरा, अप्रैल 2023)। पहली तीन उनकी पुस्तक "महावीरी व्याख्या" में भी छपी हैं, चौथी वहाँ पुराने रूप में ही है। कई भक्त और विद्वान प्रचलित पाठ को ही सही मानते हैं, और वीडियो में भी प्रचलित पाठ हो सकता है। | These 4 lines follow the reading given by Jagadguru Rambhadracharya Ji (Agra, April 2023). The first three are also printed in his book, the Mahaviri commentary. The fourth is in its usual form there. Many devotees and scholars hold that the usual text is right, and the video may use it too.
 youtube: https://www.youtube.com/watch?v=AETFvQonfV8
 
 # दोहा | Doha
@@ -41,9 +43,10 @@ Kanan kundal kunchit kesa
 Hath bajra au dhvaja birajai
 Kandhe moonj janeu sajai
 
-संकर सुवन केसरीनंदन।
+शंकर स्वयं केसरीनंदन।
+~ संकर सुवन केसरीनंदन। | Sankar suvan Kesarinandan | "सुवन" का अर्थ पुत्र है। हनुमान जी शिव जी के पुत्र नहीं, स्वयं शिव जी के रूप हैं। | "Suvan" means son. Hanuman Ji is not Shiv Ji's son but Shiv himself.
 तेज प्रताप महा जग बंदन॥
-Sankar suvan Kesarinandan
+Shankar svayam Kesarinandan
 Tej pratap maha jag bandan
 
 बिद्यावान गुनी अति चातुर।
@@ -146,9 +149,10 @@ Japat nirantar Hanumat bira
 Sankat te Hanuman chhudavai
 Man kram bachan dhyan jo lavai
 
-सब पर राम तपस्वी राजा।
+सब पर राम राय सिरताजा।
+~ सब पर राम तपस्वी राजा। | Sab par Ram tapasvi raja | राम जी सबसे ऊपर और राजाओं के सिरताज हैं, तपस्वी राजा नहीं। | Ram Ji is above all and the crown of kings, not an ascetic king.
 तिन के काज सकल तुम साजा॥
-Sab par Ram tapasvi raja
+Sab par Ram ray sirtaja
 Tin ke kaj sakal tum saja
 
 और मनोरथ जो कोई लावै।
@@ -172,9 +176,10 @@ Asht siddhi nau nidhi ke data
 As bar din Janaki Mata
 
 राम रसायन तुम्हरे पासा।
-सदा रहो रघुपति के दासा॥
+सादर हौ रघुपति के दासा॥
+~ सदा रहो रघुपति के दासा॥ | Sada raho Raghupati ke dasa | हनुमान जी आदर के साथ राम जी के दास हैं। | Hanuman Ji is, with reverence, the servant of Ram Ji.
 Ram rasayan tumhare pasa
-Sada raho Raghupati ke dasa
+Sadar hau Raghupati ke dasa
 
 तुम्हरे भजन राम को पावै।
 जनम जनम के दुख बिसरावै॥
@@ -201,9 +206,10 @@ Jo sumirai Hanumat balbira
 Jai jai jai Hanuman Gosai
 Kripa karahu guru dev ki nai
 
-जो सत बार पाठ कर कोई।
+यह सत बार पाठ कर जोई।
+~ जो सत बार पाठ कर कोई। | Jo sat bar path kar koi | "यह" यानी यह चालीसा: जो इसका सौ बार पाठ करे। | "Yah" means this Chalisa: whoever recites it a hundred times.
 छूटहि बंदि महा सुख होई॥
-Jo sat bar path kar koi
+Yah sat bar path kar joi
 Chhutahi bandi maha sukh hoi
 
 जो यह पढ़ै हनुमान चालीसा।
@@ -245,8 +251,8 @@ You are golden in colour and beautifully dressed, with earrings and curly hair.
 आपके हाथों में वज्र और ध्वजा है। कंधे पर मूँज का जनेऊ शोभा देता है।
 In your hands are the thunderbolt and a flag. A sacred thread of munja grass rests on your shoulder.
 
-आप शिव जी के अंश और केसरी के पुत्र हैं। आपके तेज और प्रताप की सारा जगत वंदना करता है।
-You are born of Shiv and are the son of Kesari. The whole world bows to your glory and might.
+आप स्वयं शिव जी के रूप और केसरी के पुत्र हैं। आपके तेज और प्रताप की सारा जगत वंदना करता है।
+You are Shiv himself, and the son of Kesari. The whole world bows to your glory and might.
 
 आप विद्वान, गुणी और बहुत चतुर हैं। राम जी का काम करने को सदा उत्सुक रहते हैं।
 You are learned, virtuous and very clever, and always eager to do Ram's work.
@@ -308,8 +314,8 @@ By chanting brave Hanuman's name without a break, illness ends and all pain goes
 जो मन, कर्म और वचन से हनुमान जी का ध्यान करता है, उसे वे संकट से छुड़ाते हैं।
 Hanuman frees from trouble all who keep him in thought, deed and word.
 
-तपस्वी राजा राम सबसे ऊपर हैं। उनके सब काम आपने पूरे किए।
-Ram, the ascetic king, is above all, and you carried out all his work.
+राम जी सबसे ऊपर और राजाओं के सिरताज हैं। उनके सब काम आपने पूरे किए।
+Ram is above all, the crown of kings, and you carried out all his work.
 
 जो कोई और इच्छा लेकर आता है, वह भी जीवन में अपार फल पाता है।
 Whoever comes to you with any other wish also receives endless fruit in life.
@@ -323,8 +329,8 @@ You protect saints and good people, destroy demons, and are dear to Ram.
 आप आठ सिद्धियाँ और नौ निधियाँ दे सकते हैं। यह वरदान आपको सीता माता ने दिया है।
 You can grant the eight powers and nine treasures. Mother Sita gave you this blessing.
 
-राम नाम का अमृत आपके पास है। आप सदा श्री राम के सेवक रहते हैं।
-You hold the nectar of devotion to Ram, and you remain his servant for ever.
+राम भक्ति का रस आपके पास है। आप आदर के साथ श्री राम के दास हैं।
+You hold the nectar of devotion to Ram, and you are his servant with reverence.
 
 आपके भजन से राम जी मिलते हैं और जन्म-जन्म के दुःख भूल जाते हैं।
 By singing of you one finds Ram, and the sorrows of many births are forgotten.

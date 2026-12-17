@@ -64,9 +64,10 @@ const searchBox = '<input id="q" type="search" autocomplete="off" enterkeyhint="
 const typeLinks = types => `<ul class="types">${types.map(t => `<li><a href="/${t.slug}/">${esc(t.hi)} <span lang="en">${esc(t.en)}</span></a></li>`).join('')}<li><a href="/saved/">पसंदीदा <span lang="en">Favourites</span></a></li></ul>`;
 const godLinks = gods => `<ul class="gods">${gods.map(g => `<li><a href="/${g.slug}/">${emblem(g.hi, g.color, g.icon)}<span class="names"><span class="t-hi">${esc(g.hi)}</span><span class="t-en" lang="en">${esc(g.en)}</span></span></a></li>`).join('')}</ul>`;
 
-export const home = ({ gods, types }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
+export const home = ({ gods, types, notices }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
 <section id="results" class="wrap" aria-live="polite" hidden></section>
 <div id="browse">
+${notices.map(i => `<p class="wrap"><a class="notice" href="${itemUrl(i)}${i.changes.length ? '#sudhar' : ''}">${esc(i.notice.hi)} <span lang="en">${esc(i.notice.en)}</span></a></p>`).join('')}
 <section class="wrap">${heading('देवी-देवता', 'By god')}${godLinks(gods)}</section>
 <section class="wrap">${heading('संग्रह', 'Library')}${typeLinks(types)}</section>
 </div>`;
@@ -90,10 +91,10 @@ const prefs = () => `<div class="pref themes" role="group" aria-label="Theme">${
 ${step('size', 'Text size', 'Smaller text', 'Larger text')}${step('lead', 'Line spacing', 'Less line spacing', 'More line spacing')}
 <label class="pref"><span>Keep screen awake while reading</span><input type="checkbox" id="awake"></label>`;
 
-const verses = text => text.trim().split(/\n\s*\n/).map(b => {
+const verses = (text, marked = []) => text.trim().split(/\n\s*\n/).map(b => {
   const ls = b.split('\n').map(l => l.trim()).filter(Boolean);
   const heads = ls.filter(l => l.startsWith('#')), rest = ls.filter(l => !l.startsWith('#'));
-  return heads.map(h => `<h3>${esc(h.replace(/^#+\s*/, ''))}</h3>`).join('') + (rest.length ? `<p>${rest.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : '');
+  return heads.map(h => `<h3>${esc(h.replace(/^#+\s*/, ''))}</h3>`).join('') + (rest.length ? `<p>${rest.map(l => `<span${marked.includes(l) ? ' class="fixed"' : ''}>${esc(l)}</span>`).join('\n')}</p>` : '');
 }).join('\n');
 
 export const reader = (i, { prev, next } = {}) => {
@@ -107,9 +108,12 @@ export const reader = (i, { prev, next } = {}) => {
 <div class="wrap tools">
 ${views.length > 1 ? `<div class="seg" role="group" aria-label="Language">${views.map(([v, t]) => `<button type="button" data-lang="${v}" aria-pressed="${v === views[0][0]}">${esc(t)}</button>`).join('')}</div>` : ''}
 <div class="seg" role="group" aria-label="Text size"><button type="button" data-step="size" data-by="-1" aria-label="छोटे अक्षर Smaller text">A−</button><button type="button" data-step="size" data-by="1" aria-label="बड़े अक्षर Larger text">A+</button></div></div>
+${i.changes.length || i.note ? `<details class="wrap fixes" id="sudhar"><summary>${i.changes.length ? `${i.changes.length} पंक्तियों में सुधार <span lang="en">${i.changes.length} corrected lines</span>` : 'टिप्पणी <span lang="en">Note</span>'}</summary>
+${i.changes.length ? `<ol>${i.changes.map(c => `<li><p><small>प्रचलित <span lang="en">Usual</span></small> ${esc(c.old)}<span lang="hi-Latn">${esc(c.oldEn)}</span></p><p class="now-line"><small>सुधरा हुआ <span lang="en">Corrected</span></small> ${esc(c.now)}<span lang="hi-Latn">${esc(c.nowEn)}</span></p>${c.why ? `<p class="why">${esc(c.why)}<span lang="en">${esc(c.whyEn)}</span></p>` : ''}</li>`).join('')}</ol>` : ''}
+${i.note ? `<p class="why">${esc(i.note.hi)}<span lang="en">${esc(i.note.en)}</span></p>` : ''}</details>` : ''}
 <article class="wrap lyrics" data-id="${i.id}">
-${i.lyrics_hi ? `<section class="hi" lang="${LANG_CODE[i.language] || 'hi'}" aria-label="${esc(label)}">${verses(i.lyrics_hi)}</section>` : ''}
-${i.lyrics_en ? `<section class="en" lang="hi-Latn" aria-label="English">${verses(i.lyrics_en)}</section>` : ''}
+${i.lyrics_hi ? `<section class="hi" lang="${LANG_CODE[i.language] || 'hi'}" aria-label="${esc(label)}">${verses(i.lyrics_hi, i.changes.map(c => c.now))}</section>` : ''}
+${i.lyrics_en ? `<section class="en" lang="hi-Latn" aria-label="English">${verses(i.lyrics_en, i.changes.map(c => c.nowEn))}</section>` : ''}
 ${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्थ Meaning">${i.meaning.map(m => `<div>${m.verse.length ? `<p class="verse" lang="${LANG_CODE[i.language] || 'hi'}">${m.verse.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : ''}${m.lines.map(l => `<p${l.hi ? '' : ' lang="en"'}>${esc(l.text)}</p>`).join('')}</div>`).join('\n')}</section>` : ''}
 </article>
 <div class="after">

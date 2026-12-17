@@ -172,6 +172,7 @@ async function keepAwake() {
   try { lock = await navigator.wakeLock.request('screen'); } catch {}
 }
 if (lyrics) {
+  if (location.hash === '#sudhar' && $('#sudhar')) $('#sudhar').open = true;
   const id = lyrics.dataset.id, body = document.body;
   // Every prayer opens in its own script; English and Meaning are one tap away
   $$('[data-lang]').forEach(b => b.addEventListener('click', () => {
@@ -247,7 +248,7 @@ if (lyrics) {
   };
   const voiceFor = lang => {
     const all = synth.getVoices(), fit = all.filter(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
-    return { none: all.length > 0 && !fit.length, voice: fit.find(v => v.localService) || fit[0] }; // the device's own voice is steadier than an online one, and needs no internet
+    return { none: all.length > 0 && !fit.length, voice: fit.find(v => /natural|neural|premium|enhanced/i.test(v.name)) || fit.find(v => v.localService) || fit[0] }; // the clearest voice, then the device's own, which needs no internet
   };
   const speakNext = () => {
     const p = parts[part];

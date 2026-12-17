@@ -46,6 +46,18 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .emblem img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .godtop { display: flex; align-items: center; gap: 1.1rem; }
 .godtop .emblem { width: 72px; height: 72px; font-size: 2rem; }
+.notice { display: block; margin-top: 1.25rem; padding: .8rem 1.1rem; color: var(--ink); background: var(--surface); border: 1px solid var(--gold); border-left-width: 5px; border-radius: 8px; text-decoration: none; font-size: 1.15rem; line-height: 1.5; }
+.notice:hover { border-color: var(--accent); }
+.notice span { display: block; font-size: 1rem; color: var(--muted); }
+.fixes { margin-top: 1rem; }
+.fixes summary { padding: .7rem 1rem; color: var(--accent); background: var(--surface); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; }
+.fixes li { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+.fixes li p { font: 400 1.25rem/1.5 var(--read); }
+.fixes small { display: block; font: 400 .95rem/1.5 var(--ui); color: var(--muted); }
+.fixes p > span { display: block; font: 400 1rem/1.5 var(--ui); color: var(--muted); }
+.fixes .now-line { margin-top: .5rem; color: var(--accent); }
+.fixes .why { margin-top: .6rem; font: 400 1.0625rem/1.6 var(--ui); }
+.lyrics .fixed { text-decoration: underline dotted var(--gold) 2px; text-underline-offset: .3em; }
 .gods { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 0 1.5rem; margin-top: .5rem; }
 .gods a, .list a { display: flex; align-items: center; gap: 1rem; padding: .7rem .2rem; color: var(--ink); text-decoration: none; }
 .list a { border-bottom: 1px solid var(--line); }
@@ -125,7 +137,7 @@ body:not(.scrolling) .speed, .scrolling #speak { display: none !important; }
 .lyrics .now { color: var(--accent); background: color-mix(in srgb, var(--gold) 25%, transparent); border-radius: 6px; }
 .speed output { min-width: 1.6rem; text-align: center; }
 .speed button + button, .speed output + button { border: 0; }
-.focus .bar, .focus .after, .focus .tools, .focus .line { display: none; }
+.focus .bar, .focus .fixes, .focus .after, .focus .tools, .focus .line { display: none; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 48px; padding: .4rem 1.4rem; font: 600 1.0625rem var(--ui); color: var(--on); background: var(--accent); border: 1px solid var(--accent); border-radius: 8px; text-decoration: none; }
 .btn:hover { filter: brightness(1.08); }
@@ -155,4 +167,4 @@ body:not(.scrolling) .speed, .scrolling #speak { display: none !important; }
   .seg button { padding-inline: .7rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-@media print { .bar, .tools, .icons, .after, .controls, .line { display: none; } }
+@media print { .bar, .tools, .icons, .after, .controls, .line, .fixes { display: none; } }
