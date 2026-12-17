@@ -1,0 +1,8 @@
+{
+  "name": "भक्ति संग्रह", "short_name": "भक्ति संग्रह", "lang": "hi", "start_url": "/", "display": "standalone",
+  "background_color": "#fdf8ee", "theme_color": "#fdf8ee",
+  "icons": [
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,10 @@
+title_hi: कृष्णाय वासुदेवाय
+title_en: Krishnaya Vasudevaya
+type: mantra
+language: Sanskrit
+author: Shrimad Bhagavatam 10.73.16
+
+कृष्णाय वासुदेवाय हरये परमात्मने।
+प्रणतक्लेशनाशाय गोविन्दाय नमो नमः॥
+Krishnaya Vasudevaya Haraye Paramatmane
+Pranata klesha nashaya Govindaya namo namah
