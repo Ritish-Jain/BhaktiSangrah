@@ -1,12 +1,10 @@
 {
   "name": "bhakti-sangrah",
-  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": { "node": ">=22" },
   "scripts": {
-    "start": "node --watch server.mjs",
-    "serve": "node server.mjs",
-    "set-password": "node set-password.mjs"
+    "start": "node preview.mjs",
+    "build": "node build.mjs"
   }
 }

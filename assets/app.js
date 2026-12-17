@@ -1,18 +1,15 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text || ''; return n; };
-const signedIn = !!document.body.dataset.user;
 
-// Favourites, reading position and settings. Every entry is {v: value, t: time}, and the newest wins when devices sync.
+// Favourites, reading position and settings. Every entry is {v: value, t: time}, and the newest wins when two tabs are open.
 let state = bhakti.load();
 const get = (group, key) => state[group][key]?.v;
 const painters = [];
 const repaint = () => { bhakti.apply(state); painters.forEach(f => f()); };
-let timer;
 const set = (group, key, v) => {
   state = merge(bhakti.load(), state); // another tab may have saved something
   state[group][key] = { v, t: Date.now() };
   bhakti.save(state);
-  if (signedIn) { clearTimeout(timer); timer = setTimeout(sync, 2000); }
 };
 function merge(a, b) {
   const out = {};
@@ -22,21 +19,6 @@ function merge(a, b) {
   }
   return out;
 }
-async function sync() {
-  timer = clearTimeout(timer);
-  try {
-    const r = await fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state), keepalive: true });
-    if (!r.ok) return;
-    state = merge(state, await r.json()); bhakti.save(state); repaint();
-  } catch {} // offline: tried again on reconnection
-}
-// The first sync finishes before the reader uses the saved position, so another device's newer one is not lost
-const ready = signedIn ? Promise.race([sync(), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
-if (signedIn) {
-  addEventListener('online', sync);
-  document.addEventListener('visibilitychange', () => { if (document.hidden && timer) sync(); });
-}
-
 // All prayers, for search, recently read and saved lists
 let indexP;
 const index = () => indexP ??= fetch('/index.json').then(r => { if (!r.ok || r.redirected) throw 0; return r.json(); }).catch(() => { indexP = undefined; return { items: [], pujas: [] }; });
@@ -128,7 +110,6 @@ if (lyrics) {
 
     // Reading position, as a share of the lyrics' height so it survives text size changes
     const share = () => { const r = lyrics.getBoundingClientRect(); return Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight * 0.7))); };
-    ready.then(() => {
     const before = get('recents', id) || 0;
     set('recents', id, before);
     let st, last = before;
@@ -145,7 +126,6 @@ if (lyrics) {
         resume.hidden = true;
       });
     }
-    });
   }
 
   // Auto-scroll
@@ -180,7 +160,7 @@ if (lyrics) {
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) focus(false); });
 
   const wa = $('#wa');
-  if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(`${wa.dataset.title}\n${location.origin}${location.pathname}`);
+  if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(`${wa.dataset.title}\n${location.origin}${wa.dataset.path}`);
 }
 
 // Offline copies (needs https, or localhost)
@@ -204,9 +184,9 @@ saveAll?.addEventListener('click', async () => {
   if (!window.caches) { out.textContent = 'This needs a secure (https) address.'; return; }
   saveAll.disabled = true; out.textContent = 'Saving…';
   try {
-    const { items, pujas } = await index(), by = new Map(items.map(i => [i.id, i.u]));
+    const { items, pujas } = await index();
     const n = await keep(items.map(i => i.u));
-    await keep(['/', '/library/', '/saved/', '/puja/', '/settings/', '/index.json', ...pujas.flatMap(p => [`/puja/${p.id}/`, ...p.items.filter(x => by.has(x)).map(x => `${by.get(x)}?puja=${p.id}`)])]);
+    await keep(['/', '/library/', '/saved/', '/puja/', '/settings/', '/index.json', ...pujas.flatMap(p => p)]);
     out.textContent = `${n} prayers can now be read without internet on this device.`;
   } catch { out.textContent = 'Could not save everything. Check the internet connection and try again.'; }
   saveAll.disabled = false;

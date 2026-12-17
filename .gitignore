@@ -1,4 +1,7 @@
-data/
 node_modules/
+dist/
+dist.new/
+data/
+.vercel
+.env*
 .DS_Store
-.env

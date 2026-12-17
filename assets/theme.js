@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement;
   window.bhakti = {
-    CACHE: 'bhakti-v3',
+    CACHE: 'bhakti-v4',
     load() {
       let s; try { s = JSON.parse(localStorage.getItem('state')); } catch {}
       return { favs: {}, recents: {}, prefs: {}, ...(s && typeof s === 'object' ? s : {}) };
@@ -16,11 +16,4 @@
     },
   };
   bhakti.apply(bhakti.load());
-  // Logging out also removes the private copies kept on this device
-  document.addEventListener('submit', async e => {
-    if (!e.target.matches('[data-logout]')) return;
-    e.preventDefault();
-    try { localStorage.clear(); for (const k of await caches.keys()) await caches.delete(k); } catch {}
-    e.target.submit();
-  });
 })();

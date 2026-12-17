@@ -1,0 +1,11 @@
+title_hi: महामृत्युंजय मंत्र
+title_en: Mahamrityunjaya Mantra
+type: mantra
+language: Sanskrit
+author: Rigveda 7.59.12
+youtube: https://www.youtube.com/watch?v=L-y1sr1qUlE
+
+ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्।
+उर्वारुकमिव बन्धनान् मृत्योर्मुक्षीय माऽमृतात्॥
+Om Tryambakam yajamahe sugandhim pushtivardhanam
+Urvarukamiva bandhanan mrityormukshiya ma'mritat

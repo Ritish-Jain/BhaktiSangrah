@@ -1,0 +1,111 @@
+// Turns the text files in content/ into the website in dist/. Run: npm run build (Vercel does this after every push)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import * as v from './views.mjs';
+import { transliterate } from './translit.js';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube'];
+const INDIC = /[\u0900-\u0DFF]/;
+
+function readPrayer(file, god, types) {
+  const name = `content/${god.slug}/${file}`, fail = why => { throw new Error(`${name}: ${why}`); };
+  const slug = file.slice(0, -4);
+  if (!/^[a-z0-9-]+$/.test(slug)) fail('use only small English letters, numbers and - in the file name.');
+  const [head, ...rest] = fs.readFileSync(path.join(ROOT, name), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim().split(/\n[ \t]*\n/);
+  const m = {};
+  for (const l of head.split('\n')) {
+    const at = l.indexOf(':'), key = l.slice(0, at).trim();
+    if (at < 0 || !FIELDS.includes(key)) fail(`"${l}" is not understood. The top lines can be ${FIELDS.join(', ')}, followed by an empty line.`);
+    m[key] = l.slice(at + 1).trim();
+  }
+  for (const k of ['title_hi', 'title_en', 'type']) if (!m[k]) fail(`the line "${k}: ..." is missing.`);
+  const type = types.find(t => t.slug === m.type) || fail(`type "${m.type}" is not known. Use one of: ${types.map(t => t.slug).join(', ')}.`);
+  const language = m.language || 'Hindi';
+  if (!v.LANGUAGES.includes(language)) fail(`language "${language}" is not known. Use one of: ${v.LANGUAGES.join(', ')}.`);
+  const youtube = v.youtubeId(m.youtube);
+  if (m.youtube && !youtube) fail('the youtube link was not recognised. Copy the link of a single video.');
+
+  // After a line with only ---, everything is the meaning in English
+  const cut = rest.findIndex(b => b.trim() === '---'), blocks = cut < 0 ? rest : rest.slice(0, cut);
+  const hi = [], en = [];
+  for (const b of blocks) {
+    const h = [], e = [];
+    for (const l of b.split('\n').map(l => l.trim()).filter(Boolean)) {
+      if (l.startsWith('#')) { const [x, y] = l.slice(1).split('|'); h.push('# ' + x.trim()); e.push('# ' + (y || transliterate(x)).trim()); }
+      else (INDIC.test(l) ? h : e).push(l);
+    }
+    if (h.length) hi.push(h.join('\n'));
+    if (e.length) en.push(e.join('\n'));
+  }
+  if (!hi.length && !en.length) fail('there are no lyrics.');
+  const lyrics_hi = hi.join('\n\n');
+  // With no English lines in the file, they are written by simple spelling rules
+  const typed = en.some(b => b.split('\n').some(l => !l.startsWith('#')));
+  const lyrics_en = typed ? en.join('\n\n') : transliterate(lyrics_hi, ['Sanskrit', 'Prakrit'].includes(language));
+  return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', language, youtube, lyrics_hi, lyrics_en,
+    meaning: cut < 0 ? '' : rest.slice(cut + 1).join('\n\n'), god, type,
+    god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, type_id: type.slug, type_hi: type.hi, type_en: type.en };
+}
+
+export function build(out = path.join(ROOT, 'dist')) {
+  let site;
+  try { site = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/site.json'), 'utf8')); } catch (e) { throw new Error(`content/site.json: ${e.message}`); }
+  for (const c of [...site.gods, ...site.types]) c.id = c.slug;
+  for (const d of fs.readdirSync(path.join(ROOT, 'content'), { withFileTypes: true }))
+    if (d.isDirectory() && !site.gods.some(g => g.slug === d.name)) throw new Error(`content/${d.name}: add this god to content/site.json first.`);
+  const items = site.gods.flatMap(g => {
+    const dir = path.join(ROOT, 'content', g.slug);
+    return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.txt')).map(f => readPrayer(f, g, site.types)) : [];
+  }).sort((a, b) => a.title_en.localeCompare(b.title_en));
+  const used = k => c => items.some(i => i[k] === c.slug);
+  const gods = site.gods.filter(used('god_slug')), types = site.types.filter(used('type_id'));
+  const pujas = site.pujas.map(p => ({ ...p, list: p.prayers.map(id => items.find(i => i.id === id) || (() => { throw new Error(`content/site.json: puja "${p.slug}" uses "${id}", which does not exist.`); })()) }));
+
+  // Build next to the old result and swap, so a mistake in a file never leaves half a website
+  const tmp = out + '.new';
+  fs.rmSync(tmp, { recursive: true, force: true });
+  const write = (p, text) => { const f = path.join(tmp, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL, base = host ? `https://${host}` : '';
+  const urls = [];
+  const page = (p, o) => { if (!o.noindex) urls.push(p); write(p + 'index.html', v.page({ canonical: base && base + (o.canonicalPath || p), ...o })); };
+
+  page('/', { nav: 'home', title: `${v.SITE.hi} | ${v.SITE.en}`, desc: 'Aarti, chalisa, bhajan, stotra and mantra lyrics in Hindi and English.',
+    body: v.home({ gods, types, daily: pujas[0]?.list.length && { href: v.pujaUrl(pujas[0], pujas[0].list[0]), n: pujas[0].list.length } }) });
+  page('/library/', { nav: 'library', title: `Library | ${v.SITE.en}`, desc: 'All prayers.', body: v.library({ gods, types, items }) });
+  page('/saved/', { nav: 'saved', title: `Saved | ${v.SITE.en}`, body: v.saved(), noindex: true });
+  page('/settings/', { nav: 'settings', title: `Settings | ${v.SITE.en}`, body: v.settings(), noindex: true });
+  page('/offline/', { title: `Offline | ${v.SITE.en}`, body: v.offline(), noindex: true });
+  page('/puja/', { nav: 'puja', title: `Puja | ${v.SITE.en}`, desc: 'Prayers in order for puja.', body: v.pujas({ cols: pujas }) });
+  for (const c of [...gods, ...types]) page(`/${c.slug}/`, { nav: 'library', title: `${c.hi} | ${c.en} lyrics in Hindi and English`, desc: `${c.en}: lyrics in Hindi and English.`,
+    body: v.category({ ...c, kind: gods.includes(c) ? 'god' : 'type' }, gods.includes(c) ? types : gods, items) });
+
+  const reader = (p, i, nav, extra) => page(p, { reader: true, view: i.lyrics_hi ? 'hi' : 'en', title: `${i.title_hi} | ${i.title_en} lyrics`,
+    desc: `${i.title_en} lyrics in Hindi and English. ${i.lyrics_hi.split('\n').find(l => l && !l.startsWith('#')) || ''}`, body: v.reader(i, nav), ...extra });
+  for (const i of items) {
+    const line = items.filter(x => x.god_id === i.god_id), at = line.indexOf(i);
+    reader(v.itemUrl(i), i, { prev: line[at - 1], next: line[at + 1] });
+  }
+  for (const p of pujas) {
+    page(`/puja/${p.slug}/`, { nav: 'puja', title: `${p.hi} | ${v.SITE.en}`, desc: p.en, body: v.puja({ col: p }) });
+    p.list.forEach((i, n) => reader(v.pujaUrl(p, i), i, { prev: p.list[n - 1], next: p.list[n + 1], seq: { ...p, at: n + 1, of: p.list.length } }, { noindex: true, canonicalPath: v.itemUrl(i) }));
+  }
+  write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));
+  write('/index.json', JSON.stringify({
+    items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, y: i.type_hi, a: !!i.youtube,
+      x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en, i.meaning].join(' ').replace(/\s+/g, ' ') })),
+    pujas: pujas.map(p => [`/puja/${p.slug}/`, ...p.list.map(i => v.pujaUrl(p, i))]),
+  }));
+  write('/robots.txt', `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
+  if (base) write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);
+  fs.cpSync(path.join(ROOT, 'assets'), path.join(tmp, 'assets'), { recursive: true });
+  for (const f of ['sw.js', 'manifest.webmanifest']) fs.renameSync(path.join(tmp, 'assets', f), path.join(tmp, f));
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.renameSync(tmp, out);
+  return items.length;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try { console.log(`Built ${build()} prayers into dist/`); } catch (e) { console.error(`\nNot built. ${e.message}\n`); process.exit(1); }
+}

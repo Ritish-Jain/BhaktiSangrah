@@ -1,5 +1,5 @@
 // Offline reading: use the network first, and fall back to the last saved copy.
-const CACHE = 'bhakti-v3';
+const CACHE = 'bhakti-v4';
 const CORE = ['/assets/style.css', '/assets/app.js', '/assets/theme.js', '/assets/icon.svg', '/assets/fonts/fonts.css',
   ...['mukta-400', 'mukta-600', 'tiro-400'].flatMap(f => [`/assets/fonts/${f}-devanagari.woff2`, `/assets/fonts/${f}-latin.woff2`])];
 
@@ -8,13 +8,13 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Prom
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || /^\/(login|logout|add|edit|delete|manage|media|api)(\/|$)/.test(url.pathname)) return;
-  const key = url.pathname + (/^\?puja=\d+$/.test(url.search) ? url.search : '');
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  const key = url.pathname;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const saved = await cache.match(key) || await cache.match(url.pathname);
+    const saved = await cache.match(key);
     const net = fetch(e.request).then(async r => {
-      if (r.ok && !r.redirected) await cache.put(key, r.clone()); // a redirect means the login page: never save that
+      if (r.ok && !r.redirected) await cache.put(key, r.clone());
       else if (r.status === 404) await cache.delete(key);
       return r;
     });
