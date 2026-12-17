@@ -14,13 +14,14 @@ const I = {
   home: ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),
   book: ic('<path d="M12 6C9.500 4.500 6.500 4 3 4.500V19c3.500-.500 6.500 0 9 1.500 2.500-1.500 5.500-2 9-1.500V4.500C17.500 4 14.500 4.500 12 6zM12 6v14"/>'),
   heart: ic('<path d="M12 20C6 15.700 3 12.700 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.700-3 6.700-9 11z"/>'),
+  clock: ic('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'),
   full: ic('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
   gear: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
 };
 
 export function page({ title, desc = '', body, canonical, reader, view, nav, noindex }) {
   const link = (href, icon, text, key) => `<a href="${href}"${nav === key ? ' aria-current="page"' : ''}>${icon}<span>${text}</span></a>`;
-  const main = [link('/', I.home, 'Home', 'home'), link('/library/', I.book, 'Library', 'library'), link('/saved/', I.heart, 'Saved', 'saved')].join('');
+  const main = [link('/', I.home, 'Home', 'home'), link('/library/', I.book, 'Library', 'library'), link('/saved/', I.heart, 'Saved', 'saved'), link('/recent/', I.clock, 'Recent', 'recent')].join('');
   return `<!doctype html>
 <html lang="hi">
 <head>
@@ -65,9 +66,8 @@ const godLinks = gods => `<ul class="gods">${gods.map(g => `<li><a href="/${g.sl
 export const home = ({ gods, types }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
 <section id="results" class="wrap" aria-live="polite" hidden></section>
 <div id="browse">
-<section class="wrap" id="recent" hidden>${heading('हाल में पढ़ा', 'Recently read')}<div></div></section>
-<section class="wrap">${heading('संग्रह', 'Library')}${typeLinks(types)}</section>
 <section class="wrap">${heading('देवी-देवता', 'By god')}${godLinks(gods)}</section>
+<section class="wrap">${heading('संग्रह', 'Library')}${typeLinks(types)}</section>
 </div>`;
 
 export const library = ({ types, gods, items }) => `${top('संग्रह', `Library · ${items.length} prayers`, searchBox)}
@@ -123,6 +123,7 @@ ${i.youtube ? `<section class="wrap audio" id="listen">${heading('सुने�
 <button id="full" aria-pressed="false" aria-label="Full screen" title="Full screen">${I.full}</button></div></div>`;
 };
 
+export const recent = () => `${top('हाल में पढ़ा', 'Recently read')}<section class="wrap" id="recent"></section>`;
 export const saved = () => `${top('पसंदीदा', 'Saved prayers')}
 <div class="wrap" id="savedbar" hidden><a class="btn" id="startsaved">शुरू करें <span lang="en">Start</span></a><span id="savedcount" lang="en"></span></div>
 <section class="wrap"><ul class="list num" id="savedlist"></ul><p class="empty" id="savedempty" hidden>अभी कुछ नहीं है। <span lang="en">Nothing saved yet. Add prayers below.</span></p>

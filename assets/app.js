@@ -59,13 +59,12 @@ if (q) {
   if (q.value) search();
 }
 
-// Recently read (home) and saved prayers
+// Recently read and saved prayers
 const recentBox = $('#recent'), savedBox = $('#savedlist');
 if (recentBox) painters.push(async () => {
   const by = new Map((await index()).items.map(i => [String(i.id), i]));
-  const items = Object.entries(state.recents).sort((a, b) => b[1].t - a[1].t).map(([id]) => by.get(id)).filter(Boolean).slice(0, 4);
-  recentBox.hidden = !items.length;
-  recentBox.querySelector('div').replaceChildren(list(items));
+  const items = Object.entries(state.recents).sort((a, b) => b[1].t - a[1].t).map(([id]) => by.get(id)).filter(Boolean).slice(0, 20);
+  recentBox.replaceChildren(items.length ? list(items) : el('p', 'empty', 'अभी कुछ नहीं पढ़ा। Nothing here yet. Prayers you open will show here.'));
 });
 // Saved prayers, in the order chosen by dragging. New ones go to the end.
 const savedIds = () => {
@@ -263,7 +262,7 @@ const keep = async urls => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
   navigator.serviceWorker.ready.then(async () => {
-    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/settings/', '/offline/', '/index.json', ...await icons()];
+    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/recent/', '/settings/', '/offline/', '/index.json', ...await icons()];
     if (lyrics?.dataset.id) want.push(location.pathname);
     const have = await Promise.all(want.map(u => c.match(u)));
     await keep(want.filter((_, i) => !have[i]));
@@ -277,7 +276,7 @@ saveAll?.addEventListener('click', async () => {
   try {
     const { items } = await index();
     const n = await keep(items.map(i => i.u));
-    await keep(['/', '/library/', '/saved/', '/settings/', '/index.json', ...await icons()]);
+    await keep(['/', '/library/', '/saved/', '/recent/', '/settings/', '/index.json', ...await icons()]);
     out.textContent = `${n} prayers can now be read without internet on this device.`;
   } catch { out.textContent = 'Could not save everything. Check the internet connection and try again.'; }
   saveAll.disabled = false;

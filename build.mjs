@@ -83,6 +83,7 @@ export function build(out = path.join(ROOT, 'dist')) {
     body: v.home({ gods, types }) });
   page('/library/', { nav: 'library', title: `Library | ${v.SITE.en}`, desc: 'All prayers.', body: v.library({ gods, types, items }) });
   page('/saved/', { nav: 'saved', title: `Saved | ${v.SITE.en}`, body: v.saved(), noindex: true });
+  page('/recent/', { nav: 'recent', title: `Recently read | ${v.SITE.en}`, body: v.recent(), noindex: true });
   page('/settings/', { nav: 'settings', title: `Settings | ${v.SITE.en}`, body: v.settings(), noindex: true });
   page('/offline/', { title: `Offline | ${v.SITE.en}`, body: v.offline(), noindex: true });
   for (const c of [...gods, ...types]) page(`/${c.slug}/`, { nav: 'library', title: `${c.hi} | ${c.en} lyrics in Hindi and English`, desc: `${c.en}: lyrics in Hindi and English.`,
