@@ -383,6 +383,25 @@ if (lyrics) {
   if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(`${wa.dataset.title}\n${location.origin}${wa.dataset.path}`);
 }
 
+// Add to the home screen: Android and computers can offer a button, iPhones only allow it from the Share menu
+if ($('#install')) {
+  const ua = navigator.userAgent, iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const only = iphone ? 'iphone' : /Android/.test(ua) ? 'android' : '';
+  const steps = on => $$('[data-phone]').forEach(d => { d.hidden = !on || (!!only && d.dataset.phone !== only); });
+  const done = () => { $('#install').hidden = true; $('#installed').hidden = false; };
+  steps(true);
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) done();
+  let offer;
+  addEventListener('beforeinstallprompt', e => { if (iphone) return; e.preventDefault(); offer = e; $('#installnow').hidden = false; if (only) steps(false); });
+  addEventListener('appinstalled', done);
+  $('#installnow').addEventListener('click', async () => {
+    if (!offer) return;
+    const o = offer; offer = undefined; // it can be used only once
+    o.prompt(); await o.userChoice;
+    $('#installnow').hidden = true; steps(true);
+  });
+}
+
 // Ask for a new prayer. It becomes an issue in the private GitHub project, so only its owner can send one.
 $('#ask')?.addEventListener('submit', e => {
   e.preventDefault();

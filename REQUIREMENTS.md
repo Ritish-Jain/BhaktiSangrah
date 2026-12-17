@@ -13,7 +13,7 @@ A devotional lyrics website with no advertisements. Reading comes first, and pho
 - Search in titles, lyrics and tags, in Hindi or English letters.
 - Favourites, recently read and "continue" are kept on each person's own device.
 - Saved: a daily routine. Add prayers, drag them into order, and read them one after another. Kept on that device only.
-- WhatsApp share, offline reading, and it can be installed on a phone.
+- WhatsApp share, offline reading, and it can be put on a phone's home screen (Settings shows how).
 - Settings has a form to ask for a new prayer by name, link or photo. It opens the private GitHub project, so only the owner can send.
 - Everyone can read. There is no login and no admin page: the owner changes the text files in `content`, and the
   website updates by itself. See [README.md](README.md).

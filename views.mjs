@@ -138,6 +138,12 @@ export const saved = () => `${top('पसंदीदा', 'Saved prayers')}
 
 export const settings = () => `${top('सेटिंग', 'Settings')}
 <section class="wrap narrow"><h2>Reading</h2>${prefs()}
+<h2>फ़ोन पर ऐप <span lang="en">Put it on your home screen</span></h2>
+<div id="install"><p>Opens like an app, with its own icon.</p>
+<button class="btn" id="installnow" hidden>Add to home screen</button>
+<div data-phone="iphone"><h3>iPhone, iPad</h3><ol><li>Open this website in Safari.</li><li>Tap Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5v11h14V10h-3"/></svg>. If you do not see it, tap ••• first.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+<div data-phone="android"><h3>Android</h3><ol><li>Open this website in Chrome.</li><li>Tap the three dots ⋮ at the top right.</li><li>Tap <b>Add to Home screen</b>, then <b>Install</b> or <b>Add</b>.</li></ol></div></div>
+<p id="installed" hidden>यह ऐप आपके फ़ोन पर है। <span lang="en">It is on your home screen.</span></p>
 <h2>Without internet</h2><p>Prayers you open are kept on this device by themselves. You can also keep all of them now. Videos always need internet.</p>
 <button class="btn" id="saveall">Save all prayers on this device</button><p id="saveall-note" class="soft" role="status"></p>
 <p class="soft">Favourites and settings are kept on this device only.</p>
