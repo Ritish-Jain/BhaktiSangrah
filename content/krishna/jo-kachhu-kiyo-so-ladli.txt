@@ -1,5 +1,6 @@
 title_hi: जो कछु कियो सो लाड़ली
 title_en: Jo Kachhu Kiyo So Ladli
+author: Shri Lalit Kishori Dev
 type: bhajan
 tags: radha rani, ladli, jo kare so ladle
 youtube: https://www.youtube.com/watch?v=9Q_xbtml4lE
