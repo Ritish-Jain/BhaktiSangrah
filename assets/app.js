@@ -3,6 +3,10 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 
 // Favourites, reading position and settings. Every entry is {v: value, t: time}, and the newest wins when two tabs are open.
 let state = bhakti.load();
+if (state.lists) { // the older "My lists" are now part of Saved
+  Object.values(state.lists).flatMap(e => e.v?.items || []).forEach((id, n) => { if (!state.favs[id]?.v) state.favs[id] = { v: 1, t: Date.now() + n }; });
+  delete state.lists; bhakti.save(state);
+}
 const get = (group, key) => state[group][key]?.v;
 const painters = [];
 const repaint = () => { bhakti.apply(state); painters.forEach(f => f()); };
@@ -13,7 +17,7 @@ const set = (group, key, v) => {
 };
 function merge(a, b) {
   const out = {};
-  for (const g of ['favs', 'recents', 'prefs', 'lists']) {
+  for (const g of ['favs', 'recents', 'prefs']) {
     out[g] = { ...a[g] };
     for (const [k, e] of Object.entries(b[g] || {})) if (!out[g][k] || e.t > out[g][k].t) out[g][k] = e;
   }
@@ -63,87 +67,84 @@ if (recentBox) painters.push(async () => {
   recentBox.hidden = !items.length;
   recentBox.querySelector('div').replaceChildren(list(items));
 });
-if (savedBox) painters.push(async () => {
-  const by = new Map((await index()).items.map(i => [String(i.id), i]));
-  const items = Object.entries(state.favs).filter(([, e]) => e.v).sort((a, b) => b[1].t - a[1].t).map(([id]) => by.get(id)).filter(Boolean);
-  savedBox.replaceChildren(items.length ? list(items) : el('p', 'empty', 'अभी कुछ नहीं है। Nothing saved yet. Open a prayer and tap the heart to keep it here.'));
-});
-
-// My lists: {name, items: [prayer ids in order]}. A deleted list is kept as null, so another open tab cannot bring it back.
-const lists = () => Object.entries(state.lists).filter(([, e]) => e.v).sort(([a], [b]) => a < b ? -1 : 1).map(([id, e]) => ({ id, ...e.v }));
-const listUrl = id => `/puja/my/?list=${id}`;
-const count = n => n === 1 ? '1 prayer' : `${n} prayers`;
-const putList = (id, v) => {
-  set('lists', id, v); repaint();
-  // Prayers in a list are also kept for reading without internet
-  if (v && window.caches) index().then(async d => {
-    const c = await caches.open(bhakti.CACHE), urls = d.items.filter(i => v.items.includes(i.id)).map(i => i.u);
-    const have = await Promise.all(urls.map(u => c.match(u)));
-    await keep(urls.filter((_, n) => !have[n]));
+// Saved prayers, in the order chosen by dragging. New ones go to the end.
+const savedIds = () => {
+  const on = Object.entries(state.favs).filter(([, e]) => e.v).sort((a, b) => a[1].t - b[1].t).map(([id]) => id);
+  const order = (get('prefs', 'order') || []).filter(id => on.includes(id));
+  return [...order, ...on.filter(id => !order.includes(id))];
+};
+const save = (id, on) => {
+  const rest = savedIds().filter(x => x !== id);
+  set('favs', id, on ? 1 : 0); set('prefs', 'order', on ? [...rest, id] : rest); repaint();
+  // Saved prayers are also kept for reading without internet
+  if (on && window.caches) index().then(async d => {
+    const c = await caches.open(bhakti.CACHE), u = d.items.find(i => i.id === id)?.u;
+    if (u && !await c.match(u)) await keep([u]);
   }).catch(() => {});
 };
-const toggled = (l, id) => {
-  const { name, items } = lists().find(x => x.id === l.id) || l; // the newest copy, so quick taps are all kept
-  return { name, items: items.includes(id) ? items.filter(x => x !== id) : [...items, id] };
-};
-const here = new URLSearchParams(location.search).get('list');
-$$('[data-lists]').forEach(ul => painters.push(async () => {
-  const known = new Set((await index()).items.map(i => i.id)), all = lists();
-  ul.replaceChildren(...all.map(l => {
-    const a = el('a'), n = el('span', 'names'), li = el('li'); a.href = listUrl(l.id);
-    n.append(el('span', 't-hi', l.name), el('span', 't-en', count(l.items.filter(i => known.has(i)).length)));
-    a.append(n, el('span', 'tag', '›')); li.append(a); return li;
-  }));
-  ul.hidden = !all.length;
-}));
-$('#newlist')?.addEventListener('submit', e => {
-  e.preventDefault();
-  const name = $('#newname').value.trim(), prayer = $('.lyrics')?.dataset.id;
-  if (!name) return;
-  const id = Date.now().toString(36);
-  putList(id, { name, items: prayer ? [prayer] : [] });
-  $('#newname').value = '';
-  if (!prayer) location.href = listUrl(id) + '#edit';
-});
-if ($('#mylist')) {
-  let editing = location.hash === '#edit';
-  const find = () => lists().find(l => l.id === here);
-  const btn = (text, label, key, run) => { const b = el('button', 'icon', text); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-label', label); b.addEventListener('click', run); return b; };
+if (savedBox) {
+  const btn = (cls, text, label, key) => { const b = el('button', cls, text); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-label', label); return b; };
+  const setOrder = ids => { set('prefs', 'order', ids); repaint(); };
   painters.push(async () => {
-    const { items } = await index(), l = find(), by = new Map(items.map(i => [i.id, i]));
-    $('#mylist').hidden = !l; $('#nolist').hidden = !!l;
-    if (!l) return;
-    const mine = l.items.map(i => by.get(i)).filter(Boolean), ids = mine.map(i => i.id), key = document.activeElement?.dataset.key;
-    document.title = l.name; $('#listname').textContent = l.name; $('#listcount').textContent = count(mine.length);
-    $('#startlist').hidden = editing || !mine.length;
-    if (mine.length) $('#startlist').href = `${mine[0].u}?list=${l.id}`;
-    $('#editlist').replaceChildren(editing ? 'हो गया ' : 'बदलें ', el('span', '', editing ? 'Done' : 'Edit'));
-    $('#editlist').setAttribute('aria-pressed', editing);
-    $('#rename').hidden = $('#picker').hidden = !editing; $('#listempty').hidden = !!mine.length;
-    if (document.activeElement !== $('#editname')) $('#editname').value = l.name;
-    const rows = [...list(mine, i => `${i.u}?list=${l.id}`).children];
-    const move = (n, by) => { const x = [...ids]; [x[n], x[n + by]] = [x[n + by], x[n]]; putList(l.id, { name: l.name, items: x }); };
-    if (editing) rows.forEach((li, n) => {
-      const i = mine[n], up = btn('↑', `${i.e}: move up`, `up ${i.id}`, () => move(n, -1)), down = btn('↓', `${i.e}: move down`, `down ${i.id}`, () => move(n, 1));
-      up.disabled = !n; down.disabled = n === mine.length - 1;
-      li.className = 'edit'; li.append(up, down, btn('✕', `${i.e}: remove`, `del ${i.id}`, () => putList(l.id, toggled(l, i.id))));
+    const { items } = await index(), by = new Map(items.map(i => [i.id, i]));
+    const mine = savedIds().map(id => by.get(id)).filter(Boolean), ids = mine.map(i => i.id), key = document.activeElement?.dataset.key;
+    $('#savedempty').hidden = !!mine.length; $('#savedbar').hidden = !mine.length;
+    if (mine.length) $('#startsaved').href = `${mine[0].u}?list=saved`;
+    $('#savedcount').textContent = mine.length === 1 ? '1 prayer' : `${mine.length} prayers`;
+    const rows = [...list(mine, i => `${i.u}?list=saved`).children];
+    rows.forEach((li, n) => {
+      const i = mine[n], del = btn('icon', '✕', `${i.e}: remove`, `del ${i.id}`), grip = btn('icon grip', '≡', `${i.e}: drag, or use the up and down arrow keys, to move`, `grip ${i.id}`);
+      li.dataset.id = i.id; li.append(del, grip);
+      del.addEventListener('click', () => save(i.id, false));
+      grip.addEventListener('keydown', e => {
+        const to = n + ({ ArrowUp: -1, ArrowDown: 1 }[e.key] || 0);
+        if (to === n) return;
+        e.preventDefault();
+        if (mine[to]) { const x = [...ids]; [x[n], x[to]] = [x[to], x[n]]; setOrder(x); }
+      });
     });
-    $('#listitems').replaceChildren(...rows);
-    if (editing) {
-      const words = loosen($('#pick').value).split(/\s+/).filter(Boolean);
-      $('#picklist').replaceChildren(...items.filter(i => !ids.includes(i.id) && words.every(w => loosen(`${i.h} ${i.e} ${i.x}`).includes(w))).map(i => {
-        const li = list([i]).firstChild, b = el('button', 'pickrow'); b.type = 'button'; b.dataset.key = `add ${i.id}`;
-        b.append(...li.firstChild.childNodes); b.lastChild.textContent = '+'; b.setAttribute('aria-label', `${i.h} ${i.e}: add`);
-        b.addEventListener('click', () => putList(l.id, toggled(l, i.id)));
-        li.replaceChildren(b); return li;
-      }));
-    }
+    savedBox.replaceChildren(...rows);
+    const words = loosen($('#pick').value).split(/\s+/).filter(Boolean);
+    $('#picklist').replaceChildren(...items.filter(i => !ids.includes(i.id) && words.every(w => loosen(`${i.h} ${i.e} ${i.x}`).includes(w))).map(i => {
+      const li = list([i]).firstChild, b = btn('pickrow', '', `${i.h} ${i.e}: add`, `add ${i.id}`);
+      b.append(...li.firstChild.childNodes); b.lastChild.textContent = '+';
+      b.addEventListener('click', () => save(i.id, true));
+      li.replaceChildren(b); return li;
+    }));
     if (key && document.activeElement === document.body) $(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   });
-  $('#editlist').addEventListener('click', () => { editing = !editing; history.replaceState(null, '', listUrl(here) + (editing ? '#edit' : '')); repaint(); });
-  $('#editname').addEventListener('change', e => { const l = find(), name = e.target.value.trim(); if (l && name) putList(l.id, { name, items: l.items }); else if (l) e.target.value = l.name; });
   $('#pick').addEventListener('input', repaint);
-  $('#dellist').addEventListener('click', () => { const l = find(); if (l && confirm(`"${l.name}"\nसूची हटाएँ? Delete this list?`)) { putList(l.id, null); location.href = '/puja/'; } });
+
+  // Drag by the handle, with a finger or a mouse
+  savedBox.addEventListener('pointerdown', e => {
+    const grip = e.target.closest('.grip');
+    if (!grip || e.button) return;
+    const li = grip.closest('li'), hold = e.clientY - li.getBoundingClientRect().top;
+    const from = e.clientY;
+    let y = from, going = true;
+    grip.setPointerCapture(e.pointerId); li.classList.add('drag');
+    const place = () => {
+      if (!going) return;
+      if (y < 90 && y < from) scrollBy({ top: -8, behavior: 'instant' }); else if (y > innerHeight - 110 && y > from) scrollBy({ top: 8, behavior: 'instant' });
+      const mid = y - hold + li.offsetHeight / 2, middle = x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; };
+      // The neighbour is moved, not this row, so the finger keeps its hold
+      while (li.previousElementSibling && mid < middle(li.previousElementSibling)) li.after(li.previousElementSibling);
+      while (li.nextElementSibling && mid > middle(li.nextElementSibling)) li.before(li.nextElementSibling);
+      li.style.transform = '';
+      li.style.transform = `translateY(${y - hold - li.getBoundingClientRect().top}px)`;
+      requestAnimationFrame(place);
+    };
+    const move = ev => { y = ev.clientY; };
+    const end = () => {
+      if (!going) return;
+      going = false; li.classList.remove('drag'); li.style.transform = '';
+      grip.removeEventListener('pointermove', move);
+      setOrder([...savedBox.children].map(x => x.dataset.id));
+    };
+    grip.addEventListener('pointermove', move);
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) grip.addEventListener(t, end, { once: true });
+    requestAnimationFrame(place);
+  });
 }
 
 // Settings controls, and text size and speed inside the reader
@@ -183,7 +184,7 @@ if (lyrics) {
 
   const fav = $('#fav');
   if (id) {
-    fav.addEventListener('click', () => { set('favs', id, get('favs', id) ? 0 : 1); repaint(); });
+    fav.addEventListener('click', () => save(id, !get('favs', id)));
     painters.push(() => fav.setAttribute('aria-pressed', !!get('favs', id)));
 
     // Reading position, as a share of the lyrics' height so it survives text size changes
@@ -206,25 +207,14 @@ if (lyrics) {
     }
   }
 
-  // Add to a list
-  const box = $('#listbox');
-  $('#addto').addEventListener('click', () => box.showModal());
-  $('#listclose').addEventListener('click', () => box.close());
-  box.addEventListener('click', e => { if (e.target === box) box.close(); });
-  painters.push(() => $('#listchoices').replaceChildren(...lists().map(l => {
-    const row = el('label', 'pref', ''), c = el('input'); c.type = 'checkbox'; c.checked = l.items.includes(id);
-    c.addEventListener('change', () => { putList(l.id, toggled(l, id)); $$('#listchoices input')[lists().findIndex(x => x.id === l.id)]?.focus(); });
-    row.append(el('span', '', l.name), c); return row;
-  })));
-
-  // Opened from a list: previous and next follow that list
-  const from = lists().find(l => l.id === here);
-  if (from?.items.includes(id)) index().then(({ items }) => {
-    const by = new Map(items.map(i => [i.id, i])), line = from.items.map(x => by.get(x)).filter(Boolean), at = line.findIndex(i => i.id === id);
+  // Opened from Saved: previous and next follow that order
+  const line0 = savedIds();
+  if (new URLSearchParams(location.search).get('list') === 'saved' && line0.includes(id)) index().then(({ items }) => {
+    const by = new Map(items.map(i => [i.id, i])), line = line0.map(x => by.get(x)).filter(Boolean), at = line.findIndex(i => i.id === id);
     if (at < 0) return;
-    const back = $('.back'); back.href = listUrl(from.id); back.textContent = `${from.name} ${at + 1}/${line.length}`;
-    const step = (i, cls, hi, en) => { const a = el('a', cls), s = el('small', '', hi + ' '); s.append(el('span', '', en)); a.href = `${i.u}?list=${from.id}`; a.append(s, i.h); return a; };
-    const end = el('p', 'done', 'पाठ सम्पन्न हुआ 🙏 '); end.append(el('span', '', 'Your list is complete.'));
+    const back = $('.back'); back.href = '/saved/'; back.textContent = `पसंदीदा ${at + 1}/${line.length}`;
+    const step = (i, cls, hi, en) => { const a = el('a', cls), s = el('small', '', hi + ' '); s.append(el('span', '', en)); a.href = `${i.u}?list=saved`; a.append(s, i.h); return a; };
+    const end = el('p', 'done', 'पाठ सम्पन्न हुआ 🙏 '); end.append(el('span', '', 'You have read all your saved prayers.'));
     $('.steps').replaceChildren(...(line[at - 1] ? [step(line[at - 1], 'prev', '← पिछला', 'Previous')] : []), line[at + 1] ? step(line[at + 1], 'next', 'अगला →', 'Next') : end);
   });
 
@@ -273,7 +263,7 @@ const keep = async urls => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
   navigator.serviceWorker.ready.then(async () => {
-    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/puja/', '/puja/my/', '/settings/', '/offline/', '/index.json', ...await icons()];
+    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/puja/', '/settings/', '/offline/', '/index.json', ...await icons()];
     if (lyrics?.dataset.id) want.push(location.pathname);
     const have = await Promise.all(want.map(u => c.match(u)));
     await keep(want.filter((_, i) => !have[i]));
@@ -287,7 +277,7 @@ saveAll?.addEventListener('click', async () => {
   try {
     const { items, pujas } = await index();
     const n = await keep(items.map(i => i.u));
-    await keep(['/', '/library/', '/saved/', '/puja/', '/puja/my/', '/settings/', '/index.json', ...pujas.flatMap(p => p), ...await icons()]);
+    await keep(['/', '/library/', '/saved/', '/puja/', '/settings/', '/index.json', ...pujas.flatMap(p => p), ...await icons()]);
     out.textContent = `${n} prayers can now be read without internet on this device.`;
   } catch { out.textContent = 'Could not save everything. Check the internet connection and try again.'; }
   saveAll.disabled = false;

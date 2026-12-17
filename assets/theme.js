@@ -5,7 +5,7 @@
     CACHE: 'bhakti-v4',
     load() {
       let s; try { s = JSON.parse(localStorage.getItem('state')); } catch {}
-      return { favs: {}, recents: {}, prefs: {}, lists: {}, ...(s && typeof s === 'object' ? s : {}) };
+      return { favs: {}, recents: {}, prefs: {}, ...(s && typeof s === 'object' ? s : {}) };
     },
     save(s) { try { localStorage.setItem('state', JSON.stringify(s)); } catch {} },
     apply(s) {

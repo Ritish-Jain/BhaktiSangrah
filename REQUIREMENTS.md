@@ -10,8 +10,7 @@ A devotional lyrics website with no advertisements. Reading comes first, and pho
 - Search in titles, lyrics and tags, in Hindi or English letters.
 - Favourites, recently read and "continue" are kept on each person's own device.
 - Daily puja: prayers in order, with previous and next.
-- My lists: anyone can make named lists for a daily routine, choose the prayers and their order, and read them one after
-  another. Lists are kept on that device only, and there is no login.
+- Saved: a daily routine. Add prayers, drag them into order, and read them one after another. Kept on that device only.
 - WhatsApp share, offline reading, and it can be installed on a phone.
 - Everyone can read. There is no login and no admin page: the owner changes the text files in `content`, and the
   website updates by itself. See [README.md](README.md).
