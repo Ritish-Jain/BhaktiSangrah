@@ -54,7 +54,7 @@ The order there is the order on the website.
 The small round picture of a god is `content/<god>/icon.webp` (`icon.png` or `icon.jpg` also work). To change it, put a
 square picture there, about 150 × 150 pixels, and remove the old one. With no picture, the first letter of the name is shown.
 
-The pictures are cut from old prints on Wikimedia Commons that are marked public domain there:
+The pictures are cut from old prints and paintings on Wikimedia Commons, marked public domain (or CC0) there:
 - Ganesh: [Ravi Varma Press, c. 1910](https://commons.wikimedia.org/wiki/File:Ganesh_himself_has_two_wives,_Riddhi_and_Siddhi,_as_in_this_domestic_pose_from_the_Ravi_Varma_Press,_c.1910.jpg)
 - Ram: [Ramapanchayan, Raja Ravi Varma](https://commons.wikimedia.org/wiki/File:Ramapanchayan,_Raja_Ravi_Varma_%28Lithograph%29.jpg)
 - Hanuman: [Ravi Varma Press, 1910s](https://commons.wikimedia.org/wiki/File:Hanuman_fetches_the_herb-bearing_mountain,_in_a_print_from_the_Ravi_Varma_Press,_1910%27s.jpg)
