@@ -160,6 +160,24 @@ body:not(.scrolling) .speed, .scrolling #speak, body:not(.speaking) .vspeed, .sp
 #savedlist .drag { position: relative; z-index: 1; background: var(--surface); box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
 #savedempty:not([hidden]) + .soft { display: none; }
 .drag .grip { cursor: grabbing; }
+.names .why { margin-top: .2rem; font-size: .95rem; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.jap { text-align: center; margin-top: 1.5rem; }
+#bead { --p: 0; display: grid; place-content: center; gap: .4rem; width: min(17rem, 78vw); aspect-ratio: 1; margin-inline: auto; padding: 0; border: 0; border-radius: 50%; color: var(--ink);
+  background: radial-gradient(circle closest-side, var(--surface) 89%, transparent 90%), conic-gradient(var(--accent) calc(var(--p) * 1turn), var(--line) 0);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
+#bead:active { transform: scale(.97); }
+#bead.done { animation: mala .7s; }
+@keyframes mala { 40% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 12px var(--gold); } }
+#japcount { font: 600 clamp(3.5rem, 18vw, 5rem)/1 var(--ui); color: var(--accent); font-variant-numeric: tabular-nums; }
+#bead > span { color: var(--muted); font-size: 1rem; }
+#japinfo { margin-top: 1.25rem; font-size: 1.15rem; min-height: 1.6em; }
+.japtools { display: flex; justify-content: center; gap: .75rem; margin-top: 1rem; }
+.btn.ghost { background: none; color: var(--accent); }
+.jap .pref { flex-wrap: wrap; justify-content: center; margin-top: 1.5rem; }
+.jap .seg button { padding-inline: .6rem; }
+@media (prefers-reduced-motion: reduce) { #bead, #bead.done { transition: none; animation: none; } }
+
 .pickrow { display: flex; align-items: center; gap: 1rem; width: 100%; padding: .7rem .2rem; text-align: left; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); }
 .pickrow .tag { font-size: 1.7rem; color: var(--accent); }
 

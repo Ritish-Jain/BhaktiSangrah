@@ -121,6 +121,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   page('/', { nav: 'home', title: `${v.SITE.hi} | ${v.SITE.en}`, desc: 'Aarti, chalisa, bhajan, stotra and mantra lyrics in Hindi and English.',
     body: v.home({ gods, types }) });
   page('/library/', { nav: 'library', title: `Library | ${v.SITE.en}`, desc: 'All prayers.', body: v.library({ gods, types, items }) });
+  page('/jap/', { nav: 'jap', title: `जाप | Jap counter | ${v.SITE.en}`, desc: 'A simple jap (naam jaap) counter: tap to count, malas of 108, reset.', body: v.jap() });
   page('/saved/', { nav: 'saved', title: `Saved | ${v.SITE.en}`, body: v.saved(), noindex: true });
   page('/recent/', { nav: 'recent', title: `Recently read | ${v.SITE.en}`, body: v.recent(), noindex: true });
   page('/settings/', { nav: 'settings', title: `Settings | ${v.SITE.en}`, body: v.settings(), noindex: true });
@@ -139,7 +140,8 @@ export function build(out = path.join(ROOT, 'dist')) {
   write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));
   write('/index.json', JSON.stringify({
     items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: i.youtube.length > 0 || !!i.song,
-      x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en, ...i.changes.flatMap(c => [c.old, c.oldEn])].join(' ').replace(/\s+/g, ' ') })),
+      x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en, ...i.changes.flatMap(c => [c.old, c.oldEn])].join(' ').replace(/\s+/g, ' '),
+      n: i.meaning.flatMap(m => m.lines.map(l => l.text)) })), // the meaning, line by line, so a search can show the line it found
   }));
   write('/robots.txt', `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
   if (base) write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);

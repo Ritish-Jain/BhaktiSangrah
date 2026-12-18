@@ -17,12 +17,13 @@ const I = {
   clock: ic('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'),
   full: ic('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
   sound: ic('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>'),
+  mala: ic('<circle cx="12" cy="10" r="6.500" stroke-dasharray="0 3.400" stroke-width="3"/><path d="M12 16.500v4M10.500 21h3"/>'),
   gear: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
 };
 
 export function page({ title, desc = '', body, canonical, reader, view, nav, noindex }) {
   const link = (href, icon, text, key) => `<a href="${href}"${nav === key ? ' aria-current="page"' : ''}>${icon}<span>${text}</span></a>`;
-  const main = [link('/', I.home, 'Home', 'home'), link('/library/', I.book, 'Library', 'library'), link('/saved/', I.heart, 'Saved', 'saved'), link('/recent/', I.clock, 'Recent', 'recent')].join('');
+  const main = [link('/', I.home, 'Home', 'home'), link('/library/', I.book, 'Library', 'library'), link('/jap/', I.mala, 'Jap', 'jap'), link('/saved/', I.heart, 'Saved', 'saved'), link('/recent/', I.clock, 'Recent', 'recent')].join('');
   return `<!doctype html>
 <html lang="hi">
 <head>
@@ -60,7 +61,7 @@ const row = (i, tag) => `<li><a href="${itemUrl(i)}">${emblem(i.god_hi, i.color,
 const list = (items, tag = i => i.type_hi) => `<ul class="list">${items.map(i => row(i, tag(i))).join('')}</ul>`;
 const heading = (hi, en) => `<h2>${esc(hi)} <span lang="en">${esc(en)}</span></h2>`;
 const top = (hi, en, extra = '') => `<div class="top wrap"><h1>${esc(hi)}</h1><p lang="en">${esc(en)}</p>${extra}</div>`;
-const searchBox = '<input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="खोजें Search" placeholder="Search aarti, bhajan, mantra…">';
+const searchBox = '<input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="खोजें Search" placeholder="Search a name, a line or a meaning…">';
 const typeLinks = types => `<ul class="types">${types.map(t => `<li><a href="/${t.slug}/">${esc(t.hi)} <span lang="en">${esc(t.en)}</span></a></li>`).join('')}<li><a href="/saved/">पसंदीदा <span lang="en">Favourites</span></a></li></ul>`;
 const godLinks = gods => `<ul class="gods">${gods.map(g => `<li><a href="/${g.slug}/">${emblem(g.hi, g.color, g.icon)}<span class="names"><span class="t-hi">${esc(g.hi)}</span><span class="t-en" lang="en">${esc(g.en)}</span></span></a></li>`).join('')}</ul>`;
 
@@ -131,6 +132,14 @@ ${i.youtube.map((id, n) => `<div class="video"><iframe src="https://www.youtube-
 <span class="seg vspeed"><button data-step="voice" data-by="-1" aria-label="धीमी आवाज़ Slower voice">−</button><output data-show="voice" aria-label="Voice speed"></output><button data-step="voice" data-by="1" aria-label="तेज़ आवाज़ Faster voice">+</button></span>
 <button id="full" aria-pressed="false" aria-label="Full screen" title="Full screen">${I.full}</button></div></div>`;
 };
+
+// Jap counter: a tap is one bead. The count is kept on this device.
+export const jap = () => `${top('जाप', 'Jap counter')}
+<section class="wrap jap"><button type="button" id="bead"><output id="japcount">0</output><span>छूकर गिनें <span lang="en">Tap to count</span></span></button>
+<p id="japinfo" aria-live="polite"></p>
+<div class="japtools"><button type="button" class="btn ghost" id="japless" aria-label="एक कम करें One less">−1</button><button type="button" class="btn ghost" id="japreset">0 करें <span lang="en">Reset</span></button></div>
+<div class="pref"><span>माला में मनके <span lang="en">Beads in a mala</span></span><span class="seg" role="group" aria-label="Beads in a mala">${[108, 54, 27, 21, 11].map(n => `<button type="button" data-choice="mala" data-default="108" value="${n}">${n}</button>`).join('')}</span></div>
+<p class="soft">गिनती इसी डिवाइस पर रहती है। <span lang="en">The count is kept on this device, also after closing the page.</span></p></section>`;
 
 export const recent = () => `${top('हाल में पढ़ा', 'Recently read')}<section class="wrap" id="recent"></section>`;
 export const saved = () => `${top('पसंदीदा', 'Saved prayers')}

@@ -39,21 +39,39 @@ const list = (items, href = i => i.u) => {
   return ul;
 };
 
-// Search titles, lyrics and tags. Spelling is loosened so "arti" finds "aarti" and "shree" finds "shri".
+// Search titles, lyrics, tags and meanings. Spelling is loosened so "arti" finds "aarti" and "shree" finds "shri".
 const q = $('#q');
 const loosen = s => s.toLowerCase().normalize('NFC')
   .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/w/g, 'v').replace(/ph/g, 'f').replace(/([a-z])\1+/g, '$1');
 if (q) {
   let data;
   const search = async () => {
-    data ??= (await index()).items.map(i => ({ ...i, t: loosen(`${i.h} ${i.e}`), x: loosen(i.x) }));
+    // A meaning is matched from the start of its words, so "art" does not find "heart"
+    data ??= (await index()).items.map(i => ({ ...i, t: loosen(`${i.h} ${i.e}`), x: loosen(i.x), n: (i.n || []).map(l => [l, ' ' + loosen(l).replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')]) }));
     if (!data.length) data = undefined;
-    const words = loosen(q.value).split(/\s+/).filter(Boolean);
+    const words = loosen(q.value).split(/\s+/).filter(Boolean), raw = q.value.toLowerCase().split(/\s+/).filter(Boolean);
     $('#results').hidden = !words.length; $('#browse').hidden = !!words.length;
     if (!words.length) return;
-    const score = i => words.filter(w => i.t.includes(w)).length;
-    const hits = (data || []).filter(i => words.every(w => i.t.includes(w) || i.x.includes(w))).sort((a, b) => score(b) - score(a));
-    $('#results').replaceChildren(hits.length ? list(hits) : el('p', 'empty', 'कुछ नहीं मिला। No matches. Try a name, a god or a line from the lyrics.'));
+    const inMeaning = (l, w) => l.includes(' ' + w);
+    // Words in the title count most, then the lyrics and tags, then the meaning
+    const hits = (data || []).map(i => {
+      let score = 0, why;
+      for (const w of words) {
+        if (i.t.includes(w)) score += 4; else if (i.x.includes(w)) score += 2;
+        else if (i.n.some(([, l]) => inMeaning(l, w))) { score += 1; why = true; } else return;
+      }
+      // Found by its meaning: show the line of meaning with the most of the words, from just before the first one
+      let near = 0;
+      if (why) {
+        const [text, n] = i.n.map(([text, l]) => [text, words.filter(w => inMeaning(l, w)).length]).sort((a, b) => b[1] - a[1])[0];
+        const at = Math.min(...raw.map(w => text.toLowerCase().indexOf(w)).filter(x => x >= 0)), from = at > 60 && at < Infinity ? text.lastIndexOf(' ', at - 25) : -1;
+        why = from > 0 ? '…' + text.slice(from + 1) : text; near = n;
+      }
+      return { ...i, score, why, near };
+    }).filter(Boolean).sort((a, b) => b.score - a.score || b.near - a.near);
+    const ul = list(hits, i => i.why ? `${i.u}#meaning` : i.u);
+    hits.forEach((i, n) => { if (i.why) ul.children[n].querySelector('.names').append(el('span', 'why', `अर्थ · ${i.why}`)); });
+    $('#results').replaceChildren(hits.length ? ul : el('p', 'empty', 'कुछ नहीं मिला। No matches. Try a name, a god, a line from the lyrics or words from the meaning.'));
   };
   q.addEventListener('input', search);
   if (q.value) search();
@@ -168,10 +186,10 @@ painters.push(() => {
 });
 
 // Reader
-const lyrics = $('.lyrics');
+const lyrics = $('.lyrics'), bead = $('#bead');
 let lock;
 async function keepAwake() {
-  if (!lyrics || !navigator.wakeLock) return;
+  if (!(lyrics || bead) || !navigator.wakeLock) return;
   if (get('prefs', 'awake') === 0) { lock?.release(); lock = undefined; return; }
   if (document.hidden || (lock && !lock.released)) return;
   try { lock = await navigator.wakeLock.request('screen'); } catch {}
@@ -184,6 +202,7 @@ if (lyrics) {
     body.dataset.view = b.dataset.lang;
     $$('[data-lang]').forEach(x => x.setAttribute('aria-pressed', x === b));
   }));
+  if (location.hash === '#meaning') $('[data-lang="meaning"]')?.click(); // found in search by its meaning
   keepAwake();
   document.addEventListener('visibilitychange', keepAwake);
 
@@ -402,6 +421,29 @@ if (lyrics) {
   if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(`${wa.dataset.title}\n${location.origin}${wa.dataset.path}`);
 }
 
+// Jap counter. Each tap is one bead; a full mala is felt as a longer buzz.
+if (bead) {
+  const count = () => get('prefs', 'jap') || 0, size = () => +(get('prefs', 'mala') || 108);
+  const put = n => { set('prefs', 'jap', Math.max(0, n)); repaint(); };
+  bead.addEventListener('click', () => {
+    const n = count() + 1, full = n % size() === 0;
+    put(n);
+    navigator.vibrate?.(full ? [80, 60, 80] : 12);
+    if (full) { bead.classList.remove('done'); void bead.offsetWidth; bead.classList.add('done'); }
+  });
+  $('#japless').addEventListener('click', () => put(count() - 1));
+  $('#japreset').addEventListener('click', () => { if (count() && confirm('गिनती 0 करें? Reset the count to 0?')) put(0); });
+  keepAwake();
+  document.addEventListener('visibilitychange', keepAwake);
+  painters.push(() => {
+    const n = count(), s = size(), malas = Math.floor(n / s), at = n % s;
+    $('#japcount').textContent = n.toLocaleString('en-IN');
+    bead.style.setProperty('--p', at / s);
+    bead.setAttribute('aria-label', `${n}. छूकर गिनें Tap to count`);
+    $('#japinfo').textContent = `माला ${malas} · ${at} / ${s}` + (malas ? ` (${malas} ${malas === 1 ? 'mala' : 'malas'} done)` : '');
+  });
+}
+
 // Add to the home screen: Android and computers can offer a button, iPhones only allow it from the Share menu
 if ($('#install')) {
   const ua = navigator.userAgent, iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -441,7 +483,7 @@ const keep = async urls => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
   navigator.serviceWorker.ready.then(async () => {
-    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/saved/', '/recent/', '/settings/', '/offline/', '/index.json', ...await icons()];
+    const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/jap/', '/saved/', '/recent/', '/settings/', '/offline/', '/index.json', ...await icons()];
     if (lyrics?.dataset.id) want.push(location.pathname);
     const have = await Promise.all(want.map(u => c.match(u)));
     await keep(want.filter((_, i) => !have[i]));
@@ -455,7 +497,7 @@ saveAll?.addEventListener('click', async () => {
   try {
     const { items } = await index();
     const n = await keep(items.map(i => i.u));
-    await keep(['/', '/library/', '/saved/', '/recent/', '/settings/', '/index.json', ...await icons()]);
+    await keep(['/', '/library/', '/jap/', '/saved/', '/recent/', '/settings/', '/index.json', ...await icons()]);
     out.textContent = `${n} prayers can now be read without internet on this device.`;
   } catch { out.textContent = 'Could not save everything. Check the internet connection and try again.'; }
   saveAll.disabled = false;
