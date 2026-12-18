@@ -425,12 +425,16 @@ if (lyrics) {
 if (bead) {
   const count = () => get('prefs', 'jap') || 0, size = () => +(get('prefs', 'mala') || 108);
   const put = n => { set('prefs', 'jap', Math.max(0, n)); repaint(); };
-  bead.addEventListener('click', () => {
+  const tap = () => {
     const n = count() + 1, full = n % size() === 0;
     put(n);
     navigator.vibrate?.(full ? [80, 60, 80] : 12);
     if (full) { bead.classList.remove('done'); void bead.offsetWidth; bead.classList.add('done'); }
-  });
+  };
+  // Counted as the finger touches, so quick taps are not lost. The touch itself is not passed on: two quick taps would zoom the page.
+  bead.addEventListener('pointerdown', e => { if (!e.button) tap(); });
+  bead.addEventListener('touchend', e => e.preventDefault(), { passive: false });
+  bead.addEventListener('click', e => { if (!e.detail) tap(); }); // Enter or Space on the keyboard
   $('#japless').addEventListener('click', () => put(count() - 1));
   $('#japreset').addEventListener('click', () => { if (count() && confirm('गिनती 0 करें? Reset the count to 0?')) put(0); });
   keepAwake();

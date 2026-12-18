@@ -163,6 +163,7 @@ body:not(.scrolling) .speed, .scrolling #speak, body:not(.speaking) .vspeed, .sp
 .names .why { margin-top: .2rem; font-size: .95rem; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .jap { text-align: center; margin-top: 1.5rem; }
+html:has(#bead), html:has(#bead) body { touch-action: manipulation; } /* no zoom from two quick taps anywhere on the jap page; pinching still zooms */
 #bead { --p: 0; display: grid; place-content: center; gap: .4rem; width: min(17rem, 78vw); aspect-ratio: 1; margin-inline: auto; padding: 0; border: 0; border-radius: 50%; color: var(--ink);
   background: radial-gradient(circle closest-side, var(--surface) 89%, transparent 90%), conic-gradient(var(--accent) calc(var(--p) * 1turn), var(--line) 0);
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
