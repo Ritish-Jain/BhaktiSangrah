@@ -86,9 +86,9 @@ Purab pratigya taasu Purari
 Danin mahan tum sam kou nahin
 Sevak stuti karat sadahin
 
-वेद नाम महिमा तव गाई।
+वेद माहि महिमा तुम गाई।
 अकथ अनादि भेद नहिं पाई॥
-Ved naam mahima tav gai
+Ved mahi mahima tum gai
 Akath anadi bhed nahin pai
 
 प्रकटी उदधि मंथन में ज्वाला।
@@ -217,9 +217,9 @@ Kahain Ayodhyadas aas tumhari
 Jaani sakal dukh harahu hamari
 
 # दोहा | Doha
-नित्त नेम कर प्रातः ही, पाठ करौं चालीसा।
+नित्त नेम उठि प्रातः ही, पाठ करौं चालीसा।
 तुम मेरी मनोकामना, पूर्ण करो जगदीश॥
-Nitt nem kar pratah hi, paath karaun Chalisa
+Nitt nem uthi pratah hi, paath karaun Chalisa
 Tum meri manokamna, poorn karo Jagdish
 
 मगसर छठि हेमन्त ऋतु, संवत चौसठ जान।
@@ -277,8 +277,8 @@ Bhagirath did hard penance, and you, Purari, fulfilled his vow.
 दानियों में आपके समान कोई नहीं। सेवक सदा आपकी स्तुति करते हैं।
 No giver is equal to you. Your servants always sing your praise.
 
-वेदों ने आपके नाम की महिमा गाई है, पर आप अकथ और अनादि हैं, आपका भेद कोई नहीं पा सका।
-The Vedas sing the glory of your name, but you are beyond words and without beginning, and none has found your secret.
+वेदों में आपकी महिमा गाई गई है, पर आप अकथ और अनादि हैं, आपका भेद कोई नहीं पा सका।
+The Vedas sing your glory, but you are beyond words and without beginning, and none has found your secret.
 
 समुद्र मंथन में विष की ज्वाला निकली, जिससे देवता और असुर जलकर व्याकुल हो गए।
 At the churning of the ocean a burning poison came out, and gods and demons suffered in its heat.
@@ -355,8 +355,8 @@ The sins of many births are destroyed, and in the end one reaches the home of Sh
 अयोध्यादास कहते हैं, हमें आपकी ही आशा है। हमारे सब दुःख जानकर उन्हें दूर कीजिए।
 Ayodhyadas says: our hope is in you. You know all our sorrows; please take them away.
 
-मैं नित्य नियम से सुबह चालीसा का पाठ करता हूँ। हे जगदीश, आप मेरी मनोकामना पूरी कीजिए।
-Every morning, without fail, I recite this Chalisa. Lord of the world, fulfil the wish of my heart.
+मैं नित्य नियम से सुबह उठकर चालीसा का पाठ करता हूँ। हे जगदीश, आप मेरी मनोकामना पूरी कीजिए।
+Every morning, without fail, I rise and recite this Chalisa. Lord of the world, fulfil the wish of my heart.
 
 मार्गशीर्ष मास की छठ, हेमन्त ऋतु और संवत चौंसठ में शिव जी की यह स्तुति चालीसा कल्याण के लिए पूरी हुई।
 This Chalisa in praise of Shiv was completed for the good of all on the sixth day of Margashirsha, in the season of Hemant, in samvat sixty-four.

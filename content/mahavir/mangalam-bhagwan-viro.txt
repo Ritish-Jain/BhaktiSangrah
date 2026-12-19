@@ -1,0 +1,14 @@
+title_hi: मंगलं भगवान् वीरो
+title_en: Mangalam Bhagwan Viro
+type: mantra
+language: Sanskrit
+tags: mahavir swami, jain manglacharan, gautam swami, kundkund, jain dharmostu mangalam, mahavir jayanti
+note: कुछ परंपराओं में "कुन्दकुन्दार्यो" की जगह "स्थूलिभद्राद्या" बोला जाता है। | Some traditions say "Sthulibhadradya" in place of "Kundakundaryo".
+
+मंगलं भगवान् वीरो मंगलं गौतमो गणी।
+मंगलं कुन्दकुन्दार्यो जैनधर्मोऽस्तु मंगलम्॥
+
+---
+
+भगवान महावीर मंगल हैं, गणधर गौतम स्वामी मंगल हैं, आचार्य कुन्दकुन्द मंगल हैं, और जैन धर्म मंगल हो।
+Lord Mahavir is a blessing, Gautam Swami, leader of his disciples, is a blessing, Acharya Kundakunda is a blessing. May the Jain dharma be a blessing.

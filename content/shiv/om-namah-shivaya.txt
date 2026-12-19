@@ -1,0 +1,14 @@
+title_hi: ॐ नमः शिवाय
+title_en: Om Namah Shivaya
+type: mantra
+language: Sanskrit
+author: Yajurveda (Shri Rudram)
+tags: panchakshar mantra, five letters, naam jap, shivratri, sawan, somvar
+
+ॐ नमः शिवाय॥
+Om namah Shivaya
+
+---
+
+कल्याण करने वाले शिव जी को नमस्कार है।
+Salutations to Shiv, the kind and auspicious one.
