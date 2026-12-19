@@ -140,27 +140,31 @@ if (savedBox) {
     const from = e.clientY;
     let y = from, going = true;
     grip.setPointerCapture(e.pointerId); li.classList.add('drag');
-    const place = () => {
+    const frame = () => {
       if (!going) return;
       if (y < 90 && y < from) scrollBy({ top: -8, behavior: 'instant' }); else if (y > innerHeight - 110 && y > from) scrollBy({ top: 8, behavior: 'instant' });
+      place();
+      requestAnimationFrame(frame);
+    };
+    const place = () => {
       const mid = y - hold + li.offsetHeight / 2, middle = x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; };
       // The neighbour is moved, not this row, so the finger keeps its hold
       while (li.previousElementSibling && mid < middle(li.previousElementSibling)) li.after(li.previousElementSibling);
       while (li.nextElementSibling && mid > middle(li.nextElementSibling)) li.before(li.nextElementSibling);
       li.style.transform = '';
       li.style.transform = `translateY(${y - hold - li.getBoundingClientRect().top}px)`;
-      requestAnimationFrame(place);
     };
     const move = ev => { y = ev.clientY; };
-    const end = () => {
+    const end = ev => {
       if (!going) return;
+      if (ev.type === 'pointerup') { y = ev.clientY; place(); } // a quick drag can end before the next frame
       going = false; li.classList.remove('drag'); li.style.transform = '';
       grip.removeEventListener('pointermove', move);
       setOrder([...savedBox.children].map(x => x.dataset.id));
     };
     grip.addEventListener('pointermove', move);
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) grip.addEventListener(t, end, { once: true });
-    requestAnimationFrame(place);
+    requestAnimationFrame(frame);
   });
 }
 
@@ -224,9 +228,9 @@ if (lyrics) {
     if (before > 0.04) {
       resume.hidden = false;
       resume.addEventListener('click', () => {
+        resume.hidden = true; // first, as the lyrics move up when it goes
         const r = lyrics.getBoundingClientRect();
         scrollTo({ top: scrollY + r.top + before * (r.height - innerHeight * 0.7) });
-        resume.hidden = true;
       });
     }
   }
