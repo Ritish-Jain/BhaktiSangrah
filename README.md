@@ -1,6 +1,6 @@
 # भक्ति संग्रह · BhaktiSangrah
 
-A mobile-first devotional lyrics website: more than 30 Hindu and Jain aartis, chalisas, bhajans, stotras and mantras in
+A mobile-first devotional lyrics website: more than 40 Hindu and Jain aartis, chalisas, bhajans, stotras and mantras in
 Hindi and English letters, with the meaning of every verse, a voice that reads along, and full offline reading.
 
 **Live: [mybhaktisangrah.vercel.app](https://mybhaktisangrah.vercel.app)**
