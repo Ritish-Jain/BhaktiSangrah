@@ -43,12 +43,13 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}`}
 <script src="/assets/app.js" defer></script>
 </head>
 <body class="${reader ? 'reader' : ''}"${view ? ` data-view="${view}"` : ''}>
+<a class="skip" href="#main">सीधे पाठ पर जाएँ <span lang="en">Skip to content</span></a>
 <header class="bar"><div class="wrap">
 <a class="brand" href="/">${SITE.hi}</a>
 <nav class="mainnav" aria-label="Main">${main}</nav>
 ${nav === 'settings' ? '<a class="icon" id="closesettings" href="/" aria-label="सेटिंग बंद करें Close settings">✕</a>' : `<a class="icon" href="/settings/" aria-label="Settings">${I.gear}</a>`}
 </div></header>
-<main>${body}</main>
+<main id="main" tabindex="-1">${body}</main>
 </body>
 </html>
 `;

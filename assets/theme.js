@@ -13,6 +13,8 @@
       root.dataset.theme = p('theme') || 'cream';
       root.style.setProperty('--size', p('size') || 1);
       root.style.setProperty('--lead', p('lead') || 1.8);
+      const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+      if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg); // the browser's own bar
     },
   };
   bhakti.apply(bhakti.load());
