@@ -228,7 +228,7 @@ if (lyrics) {
     if (before > 0.04) {
       resume.hidden = false;
       resume.addEventListener('click', () => {
-        resume.hidden = true; // first, as the lyrics move up when it goes
+        resume.style.visibility = 'hidden'; // it keeps its space, so the lyrics do not move while the page scrolls
         const r = lyrics.getBoundingClientRect();
         scrollTo({ top: scrollY + r.top + before * (r.height - innerHeight * 0.7) });
       });
@@ -425,7 +425,7 @@ if (lyrics) {
   if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(`${wa.dataset.title}\n${location.origin}${wa.dataset.path}`);
 }
 
-// Jap counter. Each tap is one bead; a full mala is felt as a longer buzz.
+// Jap counter. Each tap is one bead; a full mala rings a bell and is felt as a longer buzz.
 if (bead) {
   const count = () => get('prefs', 'jap') || 0, size = () => +(get('prefs', 'mala') || 108);
   const put = n => { set('prefs', 'jap', Math.max(0, n)); repaint(); };
@@ -433,12 +433,40 @@ if (bead) {
     const n = count() + 1, full = n % size() === 0;
     put(n);
     navigator.vibrate?.(full ? [80, 60, 80] : 12);
+    if (full && bellOn()) ring();
     if (full) { bead.classList.remove('done'); void bead.offsetWidth; bead.classList.add('done'); }
   };
+  // A soft temple bell, made here from a few fading tones, so there is no sound file to load
+  const bellOn = () => get('prefs', 'bell') !== 0, Sound = window.AudioContext || window.webkitAudioContext;
+  let sound;
+  // Phones allow sound only from a touch that has ended or a click, so it is made ready there, before a mala is full
+  const ready = () => {
+    if (!Sound || !bellOn()) return;
+    if (!sound) {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {} // plays along with music, and the silent switch is respected
+      sound = new Sound();
+    }
+    if (sound.state !== 'running') sound.resume().catch(() => {});
+  };
+  const ring = () => {
+    ready();
+    if (!sound) return;
+    const t = sound.currentTime + 0.02, out = sound.createGain();
+    out.gain.value = 0.5; out.connect(sound.destination);
+    for (const [pitch, loud, long] of [[1, 0.4, 3.5], [2.01, 0.2, 2.4], [2.98, 0.1, 1.5], [4.17, 0.05, 0.8]]) {
+      const tone = sound.createOscillator(), g = sound.createGain();
+      tone.frequency.value = 528 * pitch;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + long);
+      tone.connect(g).connect(out); tone.start(t); tone.stop(t + long);
+    }
+  };
+  const bell = $('#bell');
+  bell.addEventListener('change', () => { set('prefs', 'bell', bell.checked ? 1 : 0); if (bell.checked) ring(); });
+  painters.push(() => { bell.checked = bellOn(); });
   // Counted as the finger touches, so quick taps are not lost. The touch itself is not passed on: two quick taps would zoom the page.
   bead.addEventListener('pointerdown', e => { if (!e.button) tap(); });
-  bead.addEventListener('touchend', e => e.preventDefault(), { passive: false });
-  bead.addEventListener('click', e => { if (!e.detail) tap(); }); // Enter or Space on the keyboard
+  bead.addEventListener('touchend', e => { e.preventDefault(); ready(); }, { passive: false });
+  bead.addEventListener('click', e => { ready(); if (!e.detail) tap(); }); // Enter or Space on the keyboard
   $('#japless').addEventListener('click', () => put(count() - 1));
   $('#japreset').addEventListener('click', () => { if (count() && confirm('गिनती 0 करें? Reset the count to 0?')) put(0); });
   keepAwake();

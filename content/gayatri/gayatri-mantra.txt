@@ -1,0 +1,16 @@
+title_hi: गायत्री मंत्र
+title_en: Gayatri Mantra
+type: mantra
+language: Sanskrit
+author: Rigveda 3.62.10 (Rishi Vishwamitra)
+tags: savitri, surya, sun, bhur bhuva swaha, om bhurbhuvah svah, sandhya, morning
+
+ॐ भूर्भुवः स्वः
+तत्सवितुर्वरेण्यं
+भर्गो देवस्य धीमहि
+धियो यो नः प्रचोदयात्॥
+
+---
+
+पृथ्वी, अंतरिक्ष और स्वर्ग में व्याप्त परमात्मा, सबको उत्पन्न करने वाले उस प्रकाशमान देव सविता के श्रेष्ठ तेज का हम ध्यान करते हैं। वे हमारी बुद्धि को सही मार्ग पर चलाएँ।
+Om. Through earth, sky and heaven, we meditate on the most excellent light of the divine Savita, the source of all. May he guide our minds.

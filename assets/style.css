@@ -177,6 +177,7 @@ html:has(#bead), html:has(#bead) body { touch-action: manipulation; } /* no zoom
 .btn.ghost { background: none; color: var(--accent); }
 .jap .pref { flex-wrap: wrap; justify-content: center; margin-top: 1.5rem; }
 .jap .seg button { padding-inline: .6rem; }
+.jap label.pref { flex-wrap: nowrap; margin-top: .5rem; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #bead, #bead.done { transition: none; animation: none; } }
 
 .pickrow { display: flex; align-items: center; gap: 1rem; width: 100%; padding: .7rem .2rem; text-align: left; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); }

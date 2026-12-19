@@ -1,6 +1,6 @@
 # भक्ति संग्रह · BhaktiSangrah
 
-A mobile-first devotional lyrics website: more than 40 Hindu and Jain aartis, chalisas, bhajans, stotras and mantras in
+A mobile-first devotional lyrics website: more than 50 Hindu and Jain aartis, chalisas, bhajans, stotras and mantras in
 Hindi and English letters, with the meaning of every verse, a voice that reads along, and full offline reading.
 
 **Live: [mybhaktisangrah.vercel.app](https://mybhaktisangrah.vercel.app)**
@@ -22,7 +22,7 @@ for someone holding a phone during prayer: large text, nothing in the way, and i
   from 0.6× to 1.6×.
 - **Search** titles, gods, lyrics and meanings in either script. Spelling is forgiving: "arti" finds "aarti", "shree" finds "shri".
   A search for "strength wisdom" finds the prayers whose meaning says so, shows that line and opens the Meaning view.
-- **Jap counter**: tap a large circle to count, see each mala of 108 (or 54, 27, 21, 11) fill a ring, take one back or reset.
+- **Jap counter**: tap a large circle to count, see each mala of 108 (or 54, 27, 21, 11) fill a ring, take one back or reset. A soft bell rings when a mala is complete.
   The count stays on the device, the phone buzzes at each full mala, and the screen stays awake.
 - **Save** prayers for a daily routine, drag them into order, and read them one after another.
 - **Offline** reading of every prayer opened before, or of all of them at once. It can be added to a phone's home screen.

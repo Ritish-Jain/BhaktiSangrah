@@ -7,6 +7,8 @@
     { "slug": "shiv",    "hi": "शिव जी",     "en": "Shiv Ji",     "color": "#3d4a66" },
     { "slug": "durga",   "hi": "दुर्गा माता", "en": "Durga Mata",  "color": "#a3132f" },
     { "slug": "lakshmi", "hi": "लक्ष्मी माता", "en": "Lakshmi Mata", "color": "#a82a63" },
+    { "slug": "saraswati", "hi": "सरस्वती माता", "en": "Saraswati Mata", "color": "#5b4a8a" },
+    { "slug": "gayatri", "hi": "गायत्री माता", "en": "Gayatri Mata", "color": "#b5521b" },
     { "slug": "vishnu",  "hi": "विष्णु जी",  "en": "Vishnu Ji",   "color": "#2b4a9b" },
     { "slug": "mahavir", "hi": "महावीर जी",  "en": "Mahavir Ji",  "color": "#8a5a12" },
     { "slug": "parshvanath", "hi": "पार्श्वनाथ जी", "en": "Parshvanath Ji", "color": "#1d6150" },

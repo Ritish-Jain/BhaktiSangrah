@@ -139,6 +139,7 @@ export const jap = () => `${top('जाप', 'Jap counter')}
 <p id="japinfo" aria-live="polite"></p>
 <div class="japtools"><button type="button" class="btn ghost" id="japless" aria-label="एक कम करें One less">−1</button><button type="button" class="btn ghost" id="japreset">0 करें <span lang="en">Reset</span></button></div>
 <div class="pref"><span>माला में मनके <span lang="en">Beads in a mala</span></span><span class="seg" role="group" aria-label="Beads in a mala">${[108, 54, 27, 21, 11].map(n => `<button type="button" data-choice="mala" data-default="108" value="${n}">${n}</button>`).join('')}</span></div>
+<label class="pref"><span>माला पूरी होने पर घंटी <span lang="en">Bell after each mala</span></span><input type="checkbox" id="bell" checked></label>
 <p class="soft">गिनती इसी डिवाइस पर रहती है। <span lang="en">The count is kept on this device, also after closing the page.</span></p></section>`;
 
 export const recent = () => `${top('हाल में पढ़ा', 'Recently read')}<section class="wrap" id="recent"></section>`;
