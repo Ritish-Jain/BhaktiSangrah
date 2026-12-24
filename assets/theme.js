@@ -11,6 +11,7 @@
     apply(s) {
       const p = k => s.prefs[k]?.v;
       root.dataset.theme = p('theme') || 'cream';
+      root.classList.toggle('noart', p('art') === 0);
       root.style.setProperty('--size', p('size') || 1);
       root.style.setProperty('--lead', p('lead') || 1.8);
       const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
