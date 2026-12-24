@@ -13,7 +13,6 @@ const ic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" str
 const I = {
   home: ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),
   book: ic('<path d="M12 6C9.500 4.500 6.500 4 3 4.500V19c3.500-.500 6.500 0 9 1.500 2.500-1.500 5.500-2 9-1.500V4.500C17.500 4 14.500 4.500 12 6zM12 6v14"/>'),
-  picture: ic('<rect x="3.500" y="4.500" width="17" height="15" rx="2"/><circle cx="9" cy="9.500" r="1.600"/><path d="M4 18l5-5 3.500 3.500L15 14l5 4.500"/>'),
   heart: ic('<path d="M12 20C6 15.700 3 12.700 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.700-3 6.700-9 11z"/>'),
   clock: ic('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'),
   full: ic('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
@@ -91,8 +90,7 @@ export const category = (cat, groups, items) => {
 const step = (k, label, less, more) => `<div class="pref"><span>${label} <output data-show="${k}"></output></span><span class="seg"><button type="button" data-step="${k}" data-by="-1" aria-label="${less}">−</button><button type="button" data-step="${k}" data-by="1" aria-label="${more}">+</button></span></div>`;
 const prefs = () => `<div class="pref themes" role="group" aria-label="Theme">${[['cream', 'Traditional'], ['dark', 'Dark'], ['minimal', 'Minimal'], ['granth', 'Granth']].map(([v, t]) => `<button type="button" data-choice="theme" data-default="cream" value="${v}" data-theme="${v}">${t}</button>`).join('')}</div>
 ${step('size', 'Text size', 'Smaller text', 'Larger text')}${step('lead', 'Line spacing', 'Less line spacing', 'More line spacing')}
-<label class="pref"><span>Keep screen awake while reading</span><input type="checkbox" id="awake"></label>
-<label class="pref"><span>Picture of the god behind prayers</span><input type="checkbox" id="artpref"></label>`;
+<label class="pref"><span>Keep screen awake while reading</span><input type="checkbox" id="awake"></label>`;
 
 const verses = (text, marked = []) => text.trim().split(/\n\s*\n/).map(b => {
   const ls = b.split('\n').map(l => l.trim()).filter(Boolean);
@@ -105,7 +103,7 @@ export const reader = (i, { prev, next } = {}) => {
   const views = [...(i.lyrics_hi ? [['hi', label]] : []), ...(i.lyrics_en ? [['en', 'English']] : []), ...(i.meaning.length ? [['meaning', 'Meaning']] : [])];
   const step = (x, cls, hi, en) => x ? `<a class="${cls}" href="${itemUrl(x)}"><small>${hi} <span lang="en">${en}</span></small>${esc(x.title_hi)}</a>` : '';
   return `<div class="top wrap title"><div class="line"><a class="back" href="/${i.god_slug}/">${esc(i.god_hi)}</a>
-<span class="icons">${i.bg || i.icon ? `<button id="art" class="icon" aria-pressed="true" aria-label="पीछे भगवान का चित्र Picture behind prayer" title="Picture behind prayer">${I.picture}</button>` : ''}<button id="fav" class="icon" aria-pressed="false" aria-label="पसंदीदा Favourite" title="Favourite">${I.heart}</button></span></div>
+<span class="icons"><button id="fav" class="icon" aria-pressed="false" aria-label="पसंदीदा Favourite" title="Favourite">${I.heart}</button></span></div>
 <h1>${esc(i.title_hi)}</h1><p lang="en">${esc(i.title_en)}${i.author ? ` · ${esc(i.author)}` : ''}</p>
 <button id="resume" class="btn" hidden>जहाँ छोड़ा था वहीं से पढ़ें <span lang="en">Continue</span></button></div>
 <div class="wrap tools">
@@ -114,7 +112,7 @@ ${views.length > 1 ? `<div class="seg" role="group" aria-label="Language">${view
 ${i.changes.length || i.note ? `<details class="wrap fixes" id="sudhar"><summary>${i.changes.length ? `${i.changes.length} पंक्तियों में सुधार <span lang="en">${i.changes.length} corrected lines</span>` : 'टिप्पणी <span lang="en">Note</span>'}</summary>
 ${i.changes.length ? `<ol>${i.changes.map(c => `<li><p><small>प्रचलित <span lang="en">Usual</span></small> ${esc(c.old)}<span lang="hi-Latn">${esc(c.oldEn)}</span></p><p class="now-line"><small>सुधरा हुआ <span lang="en">Corrected</span></small> ${esc(c.now)}<span lang="hi-Latn">${esc(c.nowEn)}</span></p>${c.why ? `<p class="why">${esc(c.why)}<span lang="en">${esc(c.whyEn)}</span></p>` : ''}</li>`).join('')}</ol>` : ''}
 ${i.note ? `<p class="why">${esc(i.note.hi)}<span lang="en">${esc(i.note.en)}</span></p>` : ''}</details>` : ''}
-<article class="wrap lyrics${i.bg ? ' art' : ''}" style="--god:${esc(i.color)}${i.bg || i.icon ? `;--pic:url(${esc(i.bg || i.icon)})` : ''}" data-id="${i.id}" data-voice="${esc(JSON.stringify(Object.fromEntries(Object.entries(i.voice || {}).map(([k, x]) => [k, { u: x.u, s: x.s }]))))}">
+<article class="wrap lyrics" data-id="${i.id}" data-voice="${esc(JSON.stringify(Object.fromEntries(Object.entries(i.voice || {}).map(([k, x]) => [k, { u: x.u, s: x.s }]))))}">
 ${i.lyrics_hi ? `<section class="hi" lang="${LANG_CODE[i.language] || 'hi'}" aria-label="${esc(label)}">${verses(i.lyrics_hi, i.changes.map(c => c.now))}</section>` : ''}
 ${i.lyrics_en ? `<section class="en" lang="hi-Latn" aria-label="English">${verses(i.lyrics_en, i.changes.map(c => c.nowEn))}</section>` : ''}
 ${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्थ Meaning">${i.meaning.map(m => `<div>${m.verse.length ? `<p class="verse" lang="${LANG_CODE[i.language] || 'hi'}">${m.verse.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : ''}${m.lines.map(l => `<p${l.hi ? '' : ' lang="en"'}>${esc(l.text)}</p>`).join('')}</div>`).join('\n')}</section>` : ''}

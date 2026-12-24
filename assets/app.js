@@ -183,16 +183,10 @@ $$('[data-step]').forEach(b => b.addEventListener('click', () => {
 $$('[data-choice]').forEach(b => b.addEventListener('click', () => { set('prefs', b.dataset.choice, b.value); repaint(); }));
 const awake = $('#awake');
 awake?.addEventListener('change', () => { set('prefs', 'awake', awake.checked ? 1 : 0); keepAwake(); });
-// The god's picture behind prayers: one setting, switched in settings or from the prayer itself
-const artPref = $('#artpref'), artBtn = $('#art');
-artPref?.addEventListener('change', () => { set('prefs', 'art', artPref.checked ? 1 : 0); repaint(); });
-artBtn?.addEventListener('click', () => { set('prefs', 'art', get('prefs', 'art') === 0 ? 1 : 0); repaint(); });
 painters.push(() => {
   $$('[data-choice]').forEach(b => b.setAttribute('aria-pressed', b.value === (get('prefs', b.dataset.choice) || b.dataset.default)));
   $$('[data-show]').forEach(o => { const k = o.dataset.show; o.textContent = k === 'size' ? Math.round(num(k) * 100) + '%' : k === 'voice' ? num(k).toFixed(1) + '×' : num(k); });
   if (awake) awake.checked = get('prefs', 'awake') !== 0;
-  if (artPref) artPref.checked = get('prefs', 'art') !== 0;
-  artBtn?.setAttribute('aria-pressed', get('prefs', 'art') !== 0);
 });
 
 // Reader

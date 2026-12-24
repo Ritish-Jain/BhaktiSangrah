@@ -64,7 +64,7 @@ function readPrayer(file, god, types) {
   if (meaning.length && !paired) console.warn(`Note: ${name} has ${of.length} verses and ${meaning.length} meanings, so the meanings are shown without the verses.`);
   return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', note: pair(m.note), changes, language, youtube, song, lyrics_hi, lyrics_en,
     meaning: meaning.map((m, n) => ({ verse: paired ? of[n] : [], lines: lines(m).map(l => ({ text: l.trim(), hi: INDIC.test(l) })) })), god, type,
-    god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, bg: god.bg, type_id: type.slug, type_hi: type.hi, type_en: type.en };
+    god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, type_id: type.slug, type_hi: type.hi, type_en: type.en };
 }
 
 // The lines that are read aloud, in the order they are on the page
@@ -97,9 +97,6 @@ export function readAll() {
   for (const g of site.gods) {
     const file = ['webp', 'png', 'jpg', 'jpeg'].map(x => `icon.${x}`).find(f => fs.existsSync(path.join(ROOT, 'content', g.slug, f)));
     if (file) { g.file = `content/${g.slug}/${file}`; g.icon = `/assets/gods/${g.slug}${path.extname(file)}`; }
-    // The big picture behind its prayers: content/<god>/bg.webp, .png or .jpg
-    const bg = ['webp', 'png', 'jpg', 'jpeg'].map(x => `bg.${x}`).find(f => fs.existsSync(path.join(ROOT, 'content', g.slug, f)));
-    if (bg) { g.bgFile = `content/${g.slug}/${bg}`; g.bg = `/assets/gods/${g.slug}-bg${path.extname(bg)}`; }
   }
   const items = site.gods.flatMap(g => {
     const dir = path.join(ROOT, 'content', g.slug);
@@ -150,7 +147,6 @@ export function build(out = path.join(ROOT, 'dist')) {
   if (base) write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);
   fs.cpSync(path.join(ROOT, 'assets'), path.join(tmp, 'assets'), { recursive: true });
   for (const g of gods) if (g.icon) fs.cpSync(path.join(ROOT, g.file), path.join(tmp, g.icon));
-  for (const g of gods) if (g.bg) fs.cpSync(path.join(ROOT, g.bgFile), path.join(tmp, g.bg));
   for (const f of ['sw.js', 'manifest.webmanifest']) fs.renameSync(path.join(tmp, 'assets', f), path.join(tmp, f));
   fs.rmSync(out, { recursive: true, force: true });
   fs.renameSync(tmp, out);
