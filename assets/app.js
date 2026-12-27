@@ -521,14 +521,23 @@ if ($('#install')) {
   });
 }
 
-// Ask for a new prayer. It becomes an issue in the private GitHub project, so only its owner can send one.
-$('#ask')?.addEventListener('submit', e => {
+// Ask for a new prayer. api/ask.js turns it into a GitHub issue, so visitors need no account.
+const askedAt = Date.now();
+$('#ask')?.addEventListener('submit', async e => {
   e.preventDefault();
-  const name = $('#askname').value.trim(), link = $('#asklink').value.trim();
-  if (!name && !link) { $('#ask-note').textContent = 'नाम या लिंक लिखें। Please write a name or a link. For a photo, write any name.'; return $('#askname').focus(); }
-  const body = `Name: ${name || '-'}\nLink: ${link || '-'}\n\nPhoto (if any), add below:\n\n`;
-  const to = `/Ritish-Jain/BhaktiSangrah/issues/new?title=${encodeURIComponent('Add prayer: ' + (name || link))}&body=${encodeURIComponent(body)}`;
-  location.href = 'https://github.com/login?return_to=' + encodeURIComponent(to); // the sign-in page goes straight on when already signed in
+  const note = $('#ask-note'), btn = $('#ask button'), name = $('#askname').value.trim(), link = $('#asklink').value.trim();
+  if (!name && !link) { note.textContent = 'नाम या लिंक लिखें। Please write a name or a link.'; return $('#askname').focus(); }
+  btn.disabled = true; note.textContent = 'भेज रहे हैं… Sending…';
+  try {
+    const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, link, website: $('#askweb').value, ms: Date.now() - askedAt }) });
+    const d = await r.json().catch(() => ({}));
+    // Until the token is set in Vercel, GitHub's own form takes it (the project is public, so any GitHub account can send)
+    if (r.status === 503 || r.status === 404) return void (location.href = `https://github.com/Ritish-Jain/BhaktiSangrah/issues/new?title=${encodeURIComponent('Add prayer: ' + (name || link))}&body=${encodeURIComponent(`Name: ${name || '-'}\nLink: ${link || '-'}\n`)}`);
+    if (!r.ok) throw new Error(d.msg || 'Could not send now. Please try again later.');
+    e.target.reset(); note.textContent = 'धन्यवाद, भेज दिया। Thank you, it is sent. We will add it soon.';
+  } catch (err) {
+    note.textContent = `नहीं भेजा जा सका। ${navigator.onLine === false ? 'You are offline. Please try again with internet.' : err.message || 'Please try again later.'}`;
+  } finally { btn.disabled = false; }
 });
 
 // Offline copies (needs https, or localhost)

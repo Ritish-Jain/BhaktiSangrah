@@ -63,6 +63,8 @@ what is wrong. A failed build never replaces the working website.
 **Privacy and safety.** The site has no accounts, no trackers and no database, and sets no cookies of its own. Saved prayers and settings stay on the device, and
 a strict Content Security Policy blocks outside scripts.
 
+**Prayer requests.** The form in Settings sends only the name and link typed in. `api/ask.js` (a Vercel function) files them as an issue in this public GitHub project, so visitors need no account. It needs `GITHUB_TOKEN` in Vercel: a fine-grained token for this repository only, with "Issues: Read and write". Without it, the form opens GitHub's own issue page instead. Test it with `node tools/ask.test.mjs`.
+
 ## Run it
 
 Needs Node.js 22 or newer. There is nothing to install.

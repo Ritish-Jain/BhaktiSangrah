@@ -172,6 +172,7 @@ body:not(.scrolling) .speed, .scrolling #speak, body:not(.speaking) .vspeed, .sp
 #installnow { margin-top: .8rem; }
 #ask input { margin: .3rem 0 1.1rem; }
 #ask .soft { margin-top: .8rem; }
+#ask .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; } /* only bots fill it */
 .narrow > h2:first-child { margin-top: 0; }
 #savedbar { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; color: var(--muted); }
 #savedlist li { display: flex; align-items: center; background: var(--bg); border-bottom: 1px solid var(--line); }

@@ -169,9 +169,10 @@ export const settings = () => `${top('सेटिंग', 'Settings')}
 <button class="btn" id="saveall">Save all prayers on this device</button><p id="saveall-note" class="soft" role="status"></p>
 <p class="soft">Favourites and settings are kept on this device only.</p>
 <h2>पाठ जोड़ें <span lang="en">Add a prayer</span></h2>
-<form id="ask"><label for="askname">नाम <span lang="en">Name of the prayer</span></label><input id="askname" autocomplete="off" placeholder="जैसे: शिव चालीसा">
-<label for="asklink">लिंक <span lang="en">Link, if you have one (YouTube or a page)</span></label><input id="asklink" type="url" inputmode="url" autocomplete="off" placeholder="https://">
-<button class="btn">Next</button><p id="ask-note" class="soft" role="status">GitHub opens with this filled in. Add a photo there if you have one, then press Create. Only the owner of this website can send.</p></form></section>`;
+<form id="ask"><label for="askname">नाम <span lang="en">Name of the prayer</span></label><input id="askname" autocomplete="off" placeholder="जैसे: शिव चालीसा" maxlength="120">
+<label for="asklink">लिंक <span lang="en">Link, if you have one (YouTube or a page)</span></label><input id="asklink" type="url" inputmode="url" autocomplete="off" placeholder="https://" maxlength="500">
+<input name="website" id="askweb" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
+<button class="btn">भेजें <span lang="en">Send</span></button><p id="ask-note" class="soft" role="status">हम इसे देखकर वेबसाइट पर जोड़ेंगे। <span lang="en">We will look at it and add it to the website.</span></p></form></section>`;
 export const offline = () => `${top('इंटरनेट नहीं है', 'You are offline')}<section class="wrap"><p>यह पेज इस डिवाइस पर नहीं है। <span lang="en">This page is not saved on this device. These are:</span></p><div id="offlinelist"></div></section>`;
 export const notFound = () => `${top('पेज नहीं मिला', 'Page not found')}<section class="wrap"><p class="links"><a href="/">मुख्य पेज पर जाएँ <span lang="en">Go to the home page</span></a></p></section>`;
 
