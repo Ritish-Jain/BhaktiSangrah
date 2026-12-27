@@ -138,13 +138,12 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .controls b { font-size: .8em; }
 .controls #count { display: flex; align-items: center; gap: .35rem; border: 1px solid var(--accent); }
 #countn { min-width: 1.5em; padding: 0 .35em; border-radius: 99px; background: var(--accent); color: var(--on); font: 600 .85rem/1.5 var(--ui); }
-.controls .counter { display: grid; min-height: 0; justify-items: center; gap: .6rem; padding-block: 1rem .5rem; border-bottom: 1px solid var(--line); text-align: center; }
-.controls .counter p { margin: 0; color: var(--muted); }
-body:has(#counter:not([hidden])) { padding-bottom: 24rem; } /* the last verses can still be scrolled above the open counter */
-.controls .counter div { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
-#tally { display: grid; place-content: center; gap: .1rem; width: 9.5rem; aspect-ratio: 1; padding: 0; border: 3px solid var(--accent); border-radius: 50%; background: var(--bg); color: var(--ink); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-#tally output { font: 600 2.6rem/1 var(--ui); color: var(--accent); }
-#tally > span { font-size: .85rem; color: var(--muted); }
+.controls .counter { display: flex; justify-content: center; align-items: center; gap: .75rem; min-height: 0; padding-block: .6rem; border-bottom: 1px solid var(--line); }
+.controls .counter .btn { min-width: 48px; padding-inline: .8rem; border: 1px solid var(--accent); }
+body:has(#counter:not([hidden])) { padding-bottom: 12rem; } /* the last verses can still be scrolled above the open counter */
+#tally { display: grid; place-content: center; width: 4.75rem; aspect-ratio: 1; padding: 0; border: 3px solid var(--accent); border-radius: 50%; background: var(--bg); color: var(--ink); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#tally output { font: 600 1.9rem/1 var(--ui); color: var(--accent); }
+#tally > span { font-size: .75rem; color: var(--muted); }
 #tally:active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) { #tally:active { transform: none; } }
 /* Room for the count button on small phones: tighter bar, and below 360px Listen shows only its icon (the word stays for screen readers) */
