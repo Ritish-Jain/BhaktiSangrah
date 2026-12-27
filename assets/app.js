@@ -529,7 +529,7 @@ $('#ask')?.addEventListener('submit', async e => {
   if (!name && !link) { note.textContent = 'नाम या लिंक लिखें। Please write a name or a link.'; return $('#askname').focus(); }
   btn.disabled = true; note.textContent = 'भेज रहे हैं… Sending…';
   try {
-    const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, link, website: $('#askweb').value, ms: Date.now() - askedAt }) });
+    const r = await fetch('/api/ask/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, link, website: $('#askweb').value, ms: Date.now() - askedAt }) });
     const d = await r.json().catch(() => ({}));
     // Until the token is set in Vercel, GitHub's own form takes it (the project is public, so any GitHub account can send)
     if (r.status === 503 || r.status === 404) return void (location.href = `https://github.com/Ritish-Jain/BhaktiSangrah/issues/new?title=${encodeURIComponent('Add prayer: ' + (name || link))}&body=${encodeURIComponent(`Name: ${name || '-'}\nLink: ${link || '-'}\n`)}`);
