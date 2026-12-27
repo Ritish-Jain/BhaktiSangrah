@@ -212,6 +212,28 @@ if (lyrics) {
 
   const fav = $('#fav');
   if (id) {
+    // Times read today: each prayer has its own count, and it starts again at 0 each day
+    const box = $('#counter'), opener = $('#count'), tally = $('#tally');
+    const today = () => new Date().toLocaleDateString('en-CA'), times = () => { const c = get('prefs', `times:${id}`); return c?.d === today() ? c.n : 0; };
+    const putTimes = n => { set('prefs', `times:${id}`, { d: today(), n: Math.max(0, n) }); repaint(); };
+    const show = open => { box.hidden = !open; opener.setAttribute('aria-expanded', open); if (open) tally.focus(); else opener.focus(); };
+    opener.addEventListener('click', () => show(box.hidden));
+    $('#tallyclose').addEventListener('click', () => show(false));
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') show(false); });
+    // Counted as the finger touches, like the jap bead; the touch is not passed on, so two quick taps do not zoom
+    tally.addEventListener('pointerdown', e => { if (!e.button) { putTimes(times() + 1); navigator.vibrate?.(12); } });
+    tally.addEventListener('touchend', e => e.preventDefault(), { passive: false });
+    tally.addEventListener('click', e => { if (!e.detail) putTimes(times() + 1); }); // Enter or Space
+    $('#tallyless').addEventListener('click', () => putTimes(times() - 1));
+    $('#tallyreset').addEventListener('click', () => { if (times() && confirm('गिनती 0 करें? Reset the count to 0?')) putTimes(0); });
+    painters.push(() => {
+      const n = times();
+      $('#tallyn').textContent = n.toLocaleString('en-IN');
+      tally.setAttribute('aria-label', `${n}. छूकर गिनें Tap to count`);
+      $('#countn').hidden = !n; $('#countn').textContent = n;
+      opener.setAttribute('aria-label', `गिनती Count${n ? `, ${n}` : ''}`);
+    });
+
     fav.addEventListener('click', () => save(id, !get('favs', id)));
     painters.push(() => fav.setAttribute('aria-pressed', !!get('favs', id)));
 

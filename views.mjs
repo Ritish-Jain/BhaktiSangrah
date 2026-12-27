@@ -126,7 +126,12 @@ ${i.youtube.map((id, n) => `<div class="video"><iframe src="https://www.youtube-
 <nav class="wrap steps" aria-label="More prayers">${step(prev, 'prev', '← पिछला', 'Previous')}${step(next, 'next', 'अगला →', 'Next')}</nav>
 <p class="wrap links"><a href="/library/">Back to library</a><a id="wa" target="_blank" rel="noopener" href="https://wa.me/" data-path="${itemUrl(i)}" data-title="${esc(`${i.title_hi} | ${i.title_en}`)}">Share on WhatsApp</a></p>
 </div>
-<div class="controls" role="group" aria-label="Reading controls"><p class="wrap" id="speaknote" role="status" hidden></p><div class="wrap">
+<div class="controls" role="group" aria-label="Reading controls"><p class="wrap" id="speaknote" role="status" hidden></p>
+<div class="wrap counter" id="counter" hidden><p>आज कितनी बार पढ़ा <span lang="en">Times read today</span></p>
+<button type="button" id="tally"><output id="tallyn">0</output><span>छूकर गिनें <span lang="en">Tap to count</span></span></button>
+<div><button type="button" class="btn ghost" id="tallyless" aria-label="एक कम करें One less">−1</button><button type="button" class="btn ghost" id="tallyreset">0 करें <span lang="en">Reset</span></button><button type="button" class="btn ghost" id="tallyclose">बंद करें <span lang="en">Close</span></button></div></div>
+<div class="wrap">
+<button id="count" aria-expanded="false" aria-controls="counter" aria-label="गिनती Count" title="गिनती Count">${I.mala}<b id="countn" hidden></b></button>
 <button id="speak" aria-pressed="false" hidden>${I.sound}<span>Listen</span></button>
 <button id="play" aria-pressed="false"><b aria-hidden="true">▶</b> <span>Auto-scroll</span></button>
 <span class="seg speed"><button data-step="speed" data-by="-1" aria-label="Slower">−</button><output data-show="speed" aria-label="Speed"></output><button data-step="speed" data-by="1" aria-label="Faster">+</button></span>
