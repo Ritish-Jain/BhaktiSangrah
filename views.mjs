@@ -80,7 +80,7 @@ ${types.map(t => `<section class="wrap">${heading(t.hi, t.en)}${list(items.filte
 
 export const category = (cat, groups, items) => {
   const own = cat.kind === 'god' ? 'god_id' : 'type_id', by = cat.kind === 'god' ? 'type_id' : 'god_id';
-  const mine = items.filter(i => i[own] === cat.id);
+  const mine = items.filter(i => i[own] === cat.id || (cat.kind === 'god' && i.also.includes(cat.id)));
   return (cat.kind === 'god' ? `<div class="top wrap godtop">${emblem(cat.hi, cat.color, cat.icon)}<div><h1>${esc(cat.hi)}</h1><p lang="en">${esc(cat.en)}</p></div></div>` : top(cat.hi, cat.en)) + (mine.length ? groups.filter(g => mine.some(i => i[by] === g.id))
     .map(g => `<section class="wrap">${heading(g.hi, g.en)}${list(mine.filter(i => i[by] === g.id), () => '')}</section>`).join('')
     : '<section class="wrap"><p class="empty">जल्द आ रहा है। <span lang="en">Nothing here yet.</span></p></section>');

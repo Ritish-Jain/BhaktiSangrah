@@ -26,6 +26,7 @@ small English letters, numbers and `-`. Example, `content/krishna/my-bhajan.txt`
 
 - `title_hi`, `title_en` and `type` are needed. Types: `aarti`, `chalisa`, `bhajan`, `stotra`, `mantra`, `other`.
 - Optional top lines: `youtube`, `audio`, `author`, `tags`, and `language` (such as `Sanskrit`; Hindi if left out).
+- To list a prayer under another god as well, add `also:` with that god's folder name, such as `also: jain`. It stays one page.
 - For more than one video, write the links on the same `youtube:` line with a space between them.
 - A sung recording that is free to share can play on the page, without ads. Put the `.m4a` file in the same folder and add
   `audio: file.m4a | title, singer | https://page-it-is-from | licence | https://link-of-the-licence`. Never use sound taken from YouTube.

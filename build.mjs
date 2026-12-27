@@ -7,7 +7,7 @@ import * as v from './views.mjs';
 import { transliterate } from './translit.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube', 'audio', 'note'];
+const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube', 'audio', 'note', 'also'];
 const INDIC = /[\u0900-\u0DFF]/;
 
 function readPrayer(file, god, types) {
@@ -64,7 +64,7 @@ function readPrayer(file, god, types) {
   if (meaning.length && !paired) console.warn(`Note: ${name} has ${of.length} verses and ${meaning.length} meanings, so the meanings are shown without the verses.`);
   return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', note: pair(m.note), changes, language, youtube, song, lyrics_hi, lyrics_en,
     meaning: meaning.map((m, n) => ({ verse: paired ? of[n] : [], lines: lines(m).map(l => ({ text: l.trim(), hi: INDIC.test(l) })) })), god, type,
-    god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, type_id: type.slug, type_hi: type.hi, type_en: type.en };
+    also: (m.also || '').split(/[\s,]+/).filter(Boolean), god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, type_id: type.slug, type_hi: type.hi, type_en: type.en };
 }
 
 // The lines that are read aloud, in the order they are on the page
@@ -102,6 +102,7 @@ export function readAll() {
     const dir = path.join(ROOT, 'content', g.slug);
     return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.txt')).map(f => readPrayer(f, g, site.types)) : [];
   }).sort((a, b) => a.title_en.localeCompare(b.title_en));
+  for (const i of items) for (const g of i.also) if (!site.gods.some(x => x.slug === g)) throw new Error(`content/${i.id}.txt: also "${g}" is not a god in content/site.json.`);
   return { site, items };
 }
 

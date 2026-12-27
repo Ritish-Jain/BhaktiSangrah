@@ -3,6 +3,7 @@ title_en: Namokar Mantra
 type: mantra
 language: Prakrit
 tags: jain, navkar, namaskar
+also: jain
 youtube: https://www.youtube.com/watch?v=CtTMILyOtNo
 
 णमो अरिहंताणं
