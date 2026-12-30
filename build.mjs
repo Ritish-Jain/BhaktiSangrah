@@ -135,7 +135,8 @@ export function build(out = path.join(ROOT, 'dist')) {
   for (const i of items) {
     i.voice = readVoice(i);
     for (const x of [...Object.values(i.voice), ...(i.song ? [i.song] : [])]) { fs.mkdirSync(path.dirname(path.join(tmp, x.u)), { recursive: true }); fs.copyFileSync(x.file, path.join(tmp, x.u)); }
-    const line = items.filter(x => x.god_id === i.god_id), at = line.indexOf(i);
+    // Previous and next follow the god's page: by type, then by name
+    const line = types.flatMap(t => items.filter(x => x.god_id === i.god_id && x.type_id === t.slug)), at = line.indexOf(i);
     reader(v.itemUrl(i), i, { prev: line[at - 1], next: line[at + 1] });
   }
   write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));

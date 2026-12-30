@@ -210,6 +210,22 @@ if (lyrics) {
   keepAwake();
   document.addEventListener('visibilitychange', keepAwake);
 
+  // Swipe left for the next prayer and right for the previous one, like the links at the end. Not from the screen's edges,
+  // which belong to the phone's own back gesture, nor while zoomed in, selecting text or using the bottom bar
+  let sx = null, sy, st;
+  addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    sx = e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 && !e.target.closest('.controls, input, iframe, .seg, .video') ? t.clientX : null;
+    sy = t.clientY; st = Date.now();
+  }, { passive: true });
+  addEventListener('touchend', e => {
+    if (sx === null || (visualViewport?.scale || 1) > 1.05 || String(getSelection()).length) return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) / 2 || Date.now() - st > 700) return;
+    const to = $(dx < 0 ? '.steps .next' : '.steps .prev');
+    if (to) location.href = to.href;
+  }, { passive: true });
+
   const fav = $('#fav');
   if (id) {
     // Times read today: each prayer has its own count, and it starts again at 0 each day

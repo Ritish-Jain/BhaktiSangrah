@@ -85,6 +85,8 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .top .btn { margin-top: 1rem; }
 .title { text-align: center; }
 .line { display: flex; align-items: center; justify-content: space-between; }
+.icons { display: flex; }
+.icon.off { opacity: .3; }
 .back { padding-block: .6rem; }
 .back::before { content: "← "; }
 #fav[aria-pressed="true"] svg { fill: currentColor; }

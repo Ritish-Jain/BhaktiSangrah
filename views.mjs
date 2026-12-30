@@ -13,6 +13,8 @@ const ic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" str
 const I = {
   home: ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),
   book: ic('<path d="M12 6C9.500 4.500 6.500 4 3 4.500V19c3.500-.500 6.500 0 9 1.500 2.500-1.500 5.500-2 9-1.500V4.500C17.500 4 14.500 4.500 12 6zM12 6v14"/>'),
+  prev: ic('<path d="M14.500 5.500L8 12l6.500 6.500"/>'),
+  next: ic('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'),
   heart: ic('<path d="M12 20C6 15.700 3 12.700 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.700-3 6.700-9 11z"/>'),
   clock: ic('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'),
   full: ic('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
@@ -101,9 +103,11 @@ const verses = (text, marked = []) => text.trim().split(/\n\s*\n/).map(b => {
 export const reader = (i, { prev, next } = {}) => {
   const label = LANG_LABEL[i.language] || LANG_LABEL.Hindi;
   const views = [...(i.lyrics_hi ? [['hi', label]] : []), ...(i.lyrics_en ? [['en', 'English']] : []), ...(i.meaning.length ? [['meaning', 'Meaning']] : [])];
+  // Small previous and next buttons at the top; one that has no prayer stays in place, greyed
+  const hop = (x, icon, hi, en) => x ? `<a class="icon" href="${itemUrl(x)}" aria-label="${hi} ${en}: ${esc(x.title_hi)}" title="${en}: ${esc(x.title_en)}">${icon}</a>` : `<span class="icon off" aria-hidden="true">${icon}</span>`;
   const step = (x, cls, hi, en) => x ? `<a class="${cls}" href="${itemUrl(x)}"><small>${hi} <span lang="en">${en}</span></small>${esc(x.title_hi)}</a>` : '';
   return `<div class="top wrap title"><div class="line"><a class="back" href="/${i.god_slug}/">${esc(i.god_hi)}</a>
-<span class="icons"><button id="fav" class="icon" aria-pressed="false" aria-label="पसंदीदा Favourite" title="Favourite">${I.heart}</button></span></div>
+<span class="icons">${hop(prev, I.prev, 'पिछला पाठ', 'Previous prayer')}${hop(next, I.next, 'अगला पाठ', 'Next prayer')}<button id="fav" class="icon" aria-pressed="false" aria-label="पसंदीदा Favourite" title="Favourite">${I.heart}</button></span></div>
 <h1>${esc(i.title_hi)}</h1><p lang="en">${esc(i.title_en)}${i.author ? ` · ${esc(i.author)}` : ''}</p>
 <button id="resume" class="btn" hidden>जहाँ छोड़ा था वहीं से पढ़ें <span lang="en">Continue</span></button></div>
 <div class="wrap tools">
