@@ -104,10 +104,10 @@ export const reader = (i, { prev, next } = {}) => {
   const label = LANG_LABEL[i.language] || LANG_LABEL.Hindi;
   const views = [...(i.lyrics_hi ? [['hi', label]] : []), ...(i.lyrics_en ? [['en', 'English']] : []), ...(i.meaning.length ? [['meaning', 'Meaning']] : [])];
   // Small previous and next buttons at the top; one that has no prayer stays in place, greyed
-  const hop = (x, icon, hi, en) => x ? `<a class="icon" href="${itemUrl(x)}" aria-label="${hi} ${en}: ${esc(x.title_hi)}" title="${en}: ${esc(x.title_en)}">${icon}</a>` : `<span class="icon off" aria-hidden="true">${icon}</span>`;
+  const hop = (x, k, icon, hi, en) => x ? `<a class="icon" data-hop="${k}" data-say="${hi} ${en}" href="${itemUrl(x)}" aria-label="${hi} ${en}: ${esc(x.title_hi)}" title="${en}: ${esc(x.title_en)}">${icon}</a>` : `<span class="icon off" data-hop="${k}" data-say="${hi} ${en}" aria-hidden="true">${icon}</span>`;
   const step = (x, cls, hi, en) => x ? `<a class="${cls}" href="${itemUrl(x)}"><small>${hi} <span lang="en">${en}</span></small>${esc(x.title_hi)}</a>` : '';
   return `<div class="top wrap title"><div class="line"><a class="back" href="/${i.god_slug}/">${esc(i.god_hi)}</a>
-<span class="icons">${hop(prev, I.prev, 'पिछला पाठ', 'Previous prayer')}${hop(next, I.next, 'अगला पाठ', 'Next prayer')}<button id="fav" class="icon" aria-pressed="false" aria-label="पसंदीदा Favourite" title="Favourite">${I.heart}</button></span></div>
+<span class="icons">${hop(prev, 'prev', I.prev, 'पिछला पाठ', 'Previous prayer')}${hop(next, 'next', I.next, 'अगला पाठ', 'Next prayer')}<button id="fav" class="icon" aria-pressed="false" aria-label="पसंदीदा Favourite" title="Favourite">${I.heart}</button></span></div>
 <h1>${esc(i.title_hi)}</h1><p lang="en">${esc(i.title_en)}${i.author ? ` · ${esc(i.author)}` : ''}</p>
 <button id="resume" class="btn" hidden>जहाँ छोड़ा था वहीं से पढ़ें <span lang="en">Continue</span></button></div>
 <div class="wrap tools">

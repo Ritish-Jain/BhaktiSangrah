@@ -282,6 +282,13 @@ if (lyrics) {
     const step = (i, cls, hi, en) => { const a = el('a', cls), s = el('small', '', hi + ' '); s.append(el('span', '', en)); a.href = `${i.u}?list=saved`; a.append(s, i.h); return a; };
     const end = el('p', 'done', 'पाठ सम्पन्न हुआ 🙏 '); end.append(el('span', '', 'You have read all your saved prayers.'));
     $('.steps').replaceChildren(...(line[at - 1] ? [step(line[at - 1], 'prev', '← पिछला', 'Previous')] : []), line[at + 1] ? step(line[at + 1], 'next', 'अगला →', 'Next') : end);
+    // The small ‹ › buttons at the top follow the same order (the swipe reads the links above)
+    for (const [k, i] of [['prev', line[at - 1]], ['next', line[at + 1]]]) {
+      const old = $(`[data-hop="${k}"]`), a = el(i ? 'a' : 'span', i ? 'icon' : 'icon off');
+      a.dataset.hop = k; a.dataset.say = old.dataset.say; a.innerHTML = old.innerHTML;
+      if (i) { a.href = `${i.u}?list=saved`; a.setAttribute('aria-label', `${old.dataset.say}: ${i.h}`); a.title = i.e; } else a.setAttribute('aria-hidden', 'true');
+      old.replaceWith(a);
+    }
   });
 
   // Read aloud: the recording of the prayer, or the voice of the phone or computer when there is none. The line being read is marked.
