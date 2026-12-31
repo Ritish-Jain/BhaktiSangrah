@@ -123,7 +123,8 @@ ${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्�
 </article>
 <div class="after">
 ${i.youtube.length || i.song ? `<section class="wrap audio" id="listen">${heading('सुनें', 'Listen')}
-${i.song ? `<audio id="song" controls preload="none" src="${i.song.u}" data-by="${esc(i.song.by)}" aria-label="${esc(i.song.by)}"></audio>
+${i.song ? `<audio id="song" controls loop preload="none" src="${i.song.u}"${i.song.loop ? ` data-loop="${i.song.loop}"` : ''} data-by="${esc(i.song.by)}" aria-label="${esc(i.song.by)}"></audio>${i.song.loop ? `
+<button type="button" class="btn" id="songloop" aria-pressed="false" hidden>▶ चलाएँ <span lang="en">Play</span></button>` : ''}
 <p class="soft"><a href="${esc(i.song.from)}" target="_blank" rel="noopener">${esc(i.song.by)}</a> · <a href="${esc(i.song.terms)}" target="_blank" rel="noopener license">${esc(i.song.licence)}</a></p>
 <p class="soft" id="songnote" role="status" hidden></p>` : ''}
 ${i.youtube.map((id, n) => `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(i.title_en)}${n ? ` ${n + 1}` : ''}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube पर खोलें <span lang="en">Open in YouTube</span></a></p>`).join('')}</section>` : ''}

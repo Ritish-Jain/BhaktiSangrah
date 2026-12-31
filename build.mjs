@@ -29,12 +29,15 @@ function readPrayer(file, god, types) {
   if (youtube.includes('')) fail('a youtube link was not recognised. Copy the link of a single video, and leave a space between two links.');
 
   // A recording we may share: "file in the same folder | title and singer | page it is from | licence | link of the licence"
+  // and, for a sound that repeats without a break, "| loop 17.297": the file is that many seconds and then its first second again
   let song = null;
   if (m.audio) {
-    const [f, by, from, licence, terms] = m.audio.split('|').map(x => x.trim()), at = path.join(ROOT, 'content', god.slug, f);
+    const [f, by, from, licence, terms, again] = m.audio.split('|').map(x => x.trim()), at = path.join(ROOT, 'content', god.slug, f);
     if (!/^[a-z0-9-]+\.m4a$/.test(f) || !fs.existsSync(at)) fail(`audio: "${f}" is not an .m4a file in content/${god.slug}.`);
     if (!by || !licence || ![from, terms].every(x => /^https:\/\//.test(x || ''))) fail('audio: write "file.m4a | title and singer | page it is from | licence | link of the licence".');
-    song = { file: at, u: `/voice/${god.slug}/${f.slice(0, -4)}.${createHash('sha1').update(fs.readFileSync(at)).digest('hex').slice(0, 8)}.m4a`, by, from, licence, terms };
+    const loop = again ? +(again.match(/^loop\s+(\d+(?:\.\d+)?)$/)?.[1] || NaN) : 0;
+    if (Number.isNaN(loop)) fail('audio: the last part, for a sound that repeats, is written "loop 17.297", the length of one round in seconds.');
+    song = { loop, file: at, u: `/voice/${god.slug}/${f.slice(0, -4)}.${createHash('sha1').update(fs.readFileSync(at)).digest('hex').slice(0, 8)}.m4a`, by, from, licence, terms };
   }
 
   // After a line with only ---, everything is the meaning

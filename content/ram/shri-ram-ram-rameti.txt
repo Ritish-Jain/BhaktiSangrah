@@ -4,6 +4,7 @@ type: mantra
 language: Sanskrit
 author: Ram Raksha Stotra (Shiv Ji to Parvati Ji)
 youtube: https://www.youtube.com/watch?v=X12__lgYdjo
+audio: shri-ram-rameti-pavanputra.m4a | Shri Ram Rameti Rameti, Pavanputra Katha | https://www.youtube.com/watch?v=X12__lgYdjo | © Pavanputra Katha | https://www.youtube.com/@pavanputra_katha | loop 215.450635
 tags: shri ram ram rameti, rameti rame rame manorame, 108 times, mala, ram naam, ram nam jap, sahasranama, vishnu sahasranama, ram raksha, naam jaap, ram navami
 
 श्री राम रामेति रामेति रमे रामे मनोरमे।

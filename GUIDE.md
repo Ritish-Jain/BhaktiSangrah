@@ -29,7 +29,9 @@ small English letters, numbers and `-`. Example, `content/krishna/my-bhajan.txt`
 - To list a prayer under another god as well, add `also:` with that god's folder name, such as `also: jain`. It stays one page.
 - For more than one video, write the links on the same `youtube:` line with a space between them.
 - A sung recording that is free to share can play on the page, without ads. Put the `.m4a` file in the same folder and add
-  `audio: file.m4a | title, singer | https://page-it-is-from | licence | https://link-of-the-licence`. Never use sound taken from YouTube.
+  `audio: file.m4a | title, singer | https://page-it-is-from | licence | https://link-of-the-licence`. Never use sound taken from someone else's YouTube video; sound from your own channel (Pavanputra Katha) is fine.
+- A chant can repeat without a break. Make the file one round of it followed by its first second again, and end the line
+  with `| loop 17.297256`, the length of one round in seconds (exact to the sample). The page then plays it on repeat with no pause.
 - Leave an empty line after the top lines, and between verses.
 - A line starting with `#` is a heading, Hindi and English separated by `|`.
 - Leave out all the English lines and they are written for you by simple spelling rules. Check the result.

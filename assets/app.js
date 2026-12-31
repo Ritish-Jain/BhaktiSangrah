@@ -386,10 +386,11 @@ if (lyrics) {
   player.addEventListener('ended', () => { if (speaking && tape) hush(true); });
   // Paused or started from the lock screen, earphones or a phone call
   player.addEventListener('pause', () => { if (speaking && tape && !player.ended) hush(); });
-  player.addEventListener('play', () => { if (!speaking && tape && parts.length) { song?.pause(); stop(); paintSpeak(true); follow(); } });
+  player.addEventListener('play', () => { if (!speaking && tape && parts.length) { song?.pause(); loopStop(); stop(); paintSpeak(true); follow(); } });
 
   // The sung recording, on the pages that have one. Only one of the two sounds plays at a time.
   const song = $('#song');
+  let loopStop = () => {};
   if (song) {
     const u = song.getAttribute('src'), say = text => { const p = $('#songnote'); p.textContent = text; p.hidden = !text; };
     let copy = !window.caches;
@@ -405,10 +406,54 @@ if (lyrics) {
     // Someone who listens for a while gets a copy, to hear it later without internet
     song.addEventListener('timeupdate', () => { if (!copy && song.currentTime > 15) { copy = true; keep([u]).catch(() => {}); } });
     song.addEventListener('error', () => say('यह नहीं चल सका। This could not play. Please check the internet and open the page again.'));
+
+    // A sound that repeats: the file is one round and then its first second again, so the round can start over without a break.
+    // Web Audio repeats it exactly; a plain player would stop for a moment at the end of the file.
+    const round = +song.dataset.loop, AC = window.AudioContext || window.webkitAudioContext, btn = $('#songloop');
+    if (round) song.addEventListener('timeupdate', () => { if (song.currentTime >= round + 0.5) song.currentTime -= round; });
+    if (round && AC && btn) {
+      let ctx, buf, src, on = false, busy = false;
+      const paint = () => {
+        btn.setAttribute('aria-pressed', on);
+        btn.innerHTML = on ? '❚❚ रोकें <span lang="en">Pause</span>' : '▶ चलाएँ <span lang="en">Play</span>';
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = on ? 'playing' : 'paused';
+      };
+      loopStop = () => { if (!on) return; on = false; ctx.suspend(); paint(); };
+      const start = async () => {
+        if (busy) return; busy = true;
+        hush(); song.pause(); say('');
+        try {
+          try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} // like the plain player: plays with the silent switch on
+          ctx ||= new AC();
+          if (!buf) {
+            const slow = setTimeout(() => say('आवाज़ आ रही है… Loading…'), 500);
+            const r = (window.caches && await caches.match(u)) || await fetch(u);
+            if (!r.ok) throw new Error(r.status);
+            buf = await ctx.decodeAudioData(await r.arrayBuffer());
+            clearTimeout(slow); say('');
+            if (!copy) { copy = true; keep([u]).catch(() => {}); }
+          }
+          if (!src) {
+            src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+            src.loopStart = 0.5; src.loopEnd = 0.5 + round; // inside the file, away from any silence the encoder adds at its ends
+            src.connect(ctx.destination); src.start();
+          }
+          await ctx.resume(); on = true; paint();
+          if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({ title: document.title.split(' | ')[0], artist: song.dataset.by });
+            navigator.mediaSession.setActionHandler('play', start);
+            navigator.mediaSession.setActionHandler('pause', loopStop);
+          }
+        } catch { say('यह नहीं चल सका। This could not play. Please check the internet and open the page again.'); }
+        busy = false;
+      };
+      btn.addEventListener('click', () => on ? loopStop() : start());
+      song.hidden = true; btn.hidden = false;
+    }
   }
 
   const startSpeaking = jump => {
-    song?.pause(); stop(); say(''); utter = undefined; synth?.cancel();
+    song?.pause(); loopStop(); try { for (const a of ['play', 'pause']) navigator.mediaSession?.setActionHandler(a, null); } catch {} stop(); say(''); utter = undefined; synth?.cancel();
     if (!parts.length) { parts = collect(); part = 0; jump = true; }
     if (!parts.length) return;
     paintSpeak(true);
