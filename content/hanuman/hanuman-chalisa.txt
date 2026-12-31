@@ -3,7 +3,7 @@ title_en: Shri Hanuman Chalisa
 type: chalisa
 author: Goswami Tulsidas
 note: ये 4 पंक्तियाँ जगद्गुरु रामभद्राचार्य जी के बताए पाठ के अनुसार हैं (आगरा, अप्रैल 2023)। पहली तीन उनकी पुस्तक "महावीरी व्याख्या" में भी छपी हैं, चौथी वहाँ पुराने रूप में ही है। कई भक्त और विद्वान प्रचलित पाठ को ही सही मानते हैं, और वीडियो में भी प्रचलित पाठ हो सकता है। | These 4 lines follow the reading given by Jagadguru Rambhadracharya Ji (Agra, April 2023). The first three are also printed in his book, the Mahaviri commentary. The fourth is in its usual form there. Many devotees and scholars hold that the usual text is right, and the video may use it too.
-youtube: https://www.youtube.com/watch?v=AETFvQonfV8 https://www.youtube.com/watch?v=BLlTFapgvOo
+youtube: https://www.youtube.com/watch?v=KFVwAOV23q0
 
 # दोहा | Doha
 श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि।
