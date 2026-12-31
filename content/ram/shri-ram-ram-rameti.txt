@@ -1,13 +1,14 @@
-title_hi: श्री राम राम रामेति
-title_en: Shri Ram Ram Rameti
+title_hi: श्री राम रामेति रामेति
+title_en: Shri Ram Rameti Rameti
 type: mantra
 language: Sanskrit
-author: Vishnu Sahasranama (Shiv Ji to Parvati Ji)
-tags: rameti rame rame manorame, ram naam, ram nam jap, sahasranama, vishnu sahasranama, ram raksha, naam jaap, ram navami
+author: Ram Raksha Stotra (Shiv Ji to Parvati Ji)
+youtube: https://www.youtube.com/watch?v=X12__lgYdjo
+tags: shri ram ram rameti, rameti rame rame manorame, 108 times, mala, ram naam, ram nam jap, sahasranama, vishnu sahasranama, ram raksha, naam jaap, ram navami
 
-श्री राम राम रामेति रमे रामे मनोरमे।
+श्री राम रामेति रामेति रमे रामे मनोरमे।
 सहस्रनाम तत्तुल्यं रामनाम वरानने॥
-Shri Rama Rama Rameti Rame Rame Manorame
+Shri Rama Rameti Rameti Rame Rame Manorame
 Sahasranama Tattulyam Ramanama Varanane
 
 ---
