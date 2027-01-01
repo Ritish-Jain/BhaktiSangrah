@@ -28,6 +28,9 @@ small English letters, numbers and `-`. Example, `content/krishna/my-bhajan.txt`
 - Optional top lines: `youtube`, `audio`, `author`, `tags`, and `language` (such as `Sanskrit`; Hindi if left out).
 - To list a prayer under another god as well, add `also:` with that god's folder name, such as `also: jain`. It stays one page.
 - For more than one video, write the links on the same `youtube:` line with a space between them.
+- To link a short video for each verse's meaning (like the Hanuman Chalisa series on Pavanputra Katha), add
+  `meaning_videos:` with the YouTube ids in the same order as the meanings, and `-` for a verse with no video.
+  A "Watch the meaning" link then shows under that meaning.
 - A sung recording that is free to share can play on the page, without ads. Put the `.m4a` file in the same folder and add
   `audio: file.m4a | title, singer | https://page-it-is-from | licence | https://link-of-the-licence`. Never use sound taken from someone else's YouTube video; sound from your own channel (Pavanputra Katha) is fine.
 - A chant can repeat without a break. Make the file one round of it followed by its first second again, and end the line
@@ -48,6 +51,16 @@ To change or remove a prayer, edit or delete its file.
 **On GitHub, without any program:** open the god's folder in `content`, choose **Add file**, **Create new file**,
 paste the text and press **Commit changes**. The website updates by itself in about a minute.
 If something in the file is wrong, the website stays as it was, and the Vercel build log says which file and why.
+
+## Your YouTube channel
+
+The channel and its playlists, shown on the home page and at the bottom of every page, are under `channel` in
+`content/site.json`. Add or change a playlist there.
+
+## The picture shown when a link is shared
+
+WhatsApp and others show `assets/share/<god>.jpg` for that god's pages, and `assets/share/site.jpg` for the rest. After
+adding a god or changing a god's picture, make them again on the Mac with `node tools/share.mjs` (it needs Google Chrome).
 
 ## Gods and types
 

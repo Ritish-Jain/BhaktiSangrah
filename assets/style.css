@@ -220,3 +220,13 @@ html:has(#bead), html:has(#bead) body { touch-action: manipulation; } /* no zoom
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } a, button, summary { transition: none !important; transform: none !important; } }
 @media print { .bar, .tools, .icons, .after, .controls, .line, .fixes { display: none; } }
+
+/* Footer, the videos on the home page, and the video for a verse's meaning */
+.foot { padding-block: 2rem 3rem; color: var(--soft, #6b5540); font-size: .95rem; border-top: 1px solid var(--line, #e7d9bd); margin-top: 2rem; }
+.foot a, .videos a, .meaning .vid a { color: var(--accent); }
+.videos ul.plain { list-style: none; padding: 0; margin: .5rem 0 0; }
+.videos li a { display: inline-block; padding-block: .6rem; }
+.meaning .vid { margin-top: .4rem; }
+.meaning .vid a { display: inline-block; padding-block: .7rem; font-size: .95rem; }
+.lyrics .meaning .vid [lang="en"] { display: inline; font-size: inherit; color: inherit; }
+body.reader .foot { padding-bottom: 6rem; }

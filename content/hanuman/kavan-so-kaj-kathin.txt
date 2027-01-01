@@ -4,6 +4,7 @@ type: mantra
 tags: kavan so kaaj, kawan so kaj, jamvant, kishkindha kand, ramcharitmanas, chaupai, himmat, success
 author: Goswami Tulsidas, Ramcharitmanas
 youtube: https://www.youtube.com/watch?v=7V5gI7En44g
+meaning_videos: L5sv9Kgc388 -
 
 # मंत्र | Mantra
 कवन सो काज कठिन जग माहीं।

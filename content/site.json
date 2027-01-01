@@ -15,6 +15,15 @@
     { "slug": "adinath", "hi": "आदिनाथ जी",  "en": "Adinath Ji",  "color": "#7a4a1e" },
     { "slug": "jain",    "hi": "जैन पाठ",    "en": "Jain prayers", "color": "#8c2f39" }
   ],
+  "channel": {
+    "name": "Pavanputra Katha", "url": "https://www.youtube.com/@pavanputra_katha",
+    "playlists": [
+      { "hi": "हनुमान चालीसा अर्थ सहित", "en": "Hanuman Chalisa meaning, every chaupai", "url": "https://www.youtube.com/playlist?list=PLUn3ILbyG7HQ" },
+      { "hi": "हनुमान चालीसा, राम नाम, सीताराम", "en": "Hanuman Chalisa, Ram Naam Jaap, Sitaram", "url": "https://www.youtube.com/playlist?list=PLUddW5pxfWi8" },
+      { "hi": "हनुमान जी की अनसुनी कथाएँ", "en": "Stories of Hanuman Ji", "url": "https://www.youtube.com/playlist?list=PLCEc4prHXjyc" },
+      { "hi": "हनुमान जी से सीखो", "en": "Hanuman Ji motivation", "url": "https://www.youtube.com/playlist?list=PLdFwJZKe8StM" }
+    ]
+  },
   "types": [
     { "slug": "aarti",   "hi": "आरती",   "en": "Aarti" },
     { "slug": "chalisa", "hi": "चालीसा", "en": "Chalisa" },

@@ -23,7 +23,7 @@ const I = {
   gear: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
 };
 
-export function page({ title, desc = '', body, canonical, reader, view, nav, noindex }) {
+export function page({ title, desc = '', body, canonical, share, channel, reader, view, nav, noindex }) {
   const link = (href, icon, text, key) => `<a href="${href}"${nav === key ? ' aria-current="page"' : ''}>${icon}<span>${text}</span></a>`;
   const main = [link('/', I.home, 'Home', 'home'), link('/library/', I.book, 'Library', 'library'), link('/jap/', I.mala, 'Jap', 'jap'), link('/saved/', I.heart, 'Saved', 'saved'), link('/recent/', I.clock, 'Recent', 'recent')].join('');
   return `<!doctype html>
@@ -34,7 +34,9 @@ export function page({ title, desc = '', body, canonical, reader, view, nav, noi
 <title>${esc(title)}</title>
 ${noindex ? '<meta name="robots" content="noindex">' : `<meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}`}
+<meta property="og:type" content="${reader ? 'article' : 'website'}"><meta property="og:site_name" content="${SITE.hi} ${SITE.en}"><meta property="og:locale" content="hi_IN">
+${canonical ? `<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">` : ''}
+${share ? `<meta property="og:image" content="${esc(share)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image">` : ''}`}
 <meta name="theme-color" content="#fdf8ee">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
@@ -52,6 +54,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}`}
 ${nav === 'settings' ? '<a class="icon" id="closesettings" href="/" aria-label="सेटिंग बंद करें Close settings">✕</a>' : `<a class="icon" href="/settings/" aria-label="Settings">${I.gear}</a>`}
 </div></header>
 <main id="main" tabindex="-1">${body}</main>
+${channel ? `<footer class="wrap foot"><p>YouTube पर भजन, जाप और हनुमान चालीसा का अर्थ: <a href="${esc(channel.url)}" target="_blank" rel="noopener">${esc(channel.name)}</a></p></footer>` : ''}
 </body>
 </html>
 `;
@@ -68,11 +71,14 @@ const searchBox = '<input id="q" type="search" autocomplete="off" enterkeyhint="
 const typeLinks = types => `<ul class="types">${types.map(t => `<li><a href="/${t.slug}/">${esc(t.hi)} <span lang="en">${esc(t.en)}</span></a></li>`).join('')}<li><a href="/saved/">पसंदीदा <span lang="en">Favourites</span></a></li></ul>`;
 const godLinks = gods => `<ul class="gods">${gods.map(g => `<li><a href="/${g.slug}/">${emblem(g.hi, g.color, g.icon)}<span class="names"><span class="t-hi">${esc(g.hi)}</span><span class="t-en" lang="en">${esc(g.en)}</span></span></a></li>`).join('')}</ul>`;
 
-export const home = ({ gods, types }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
+export const home = ({ gods, types, channel }) => `<div class="cover wrap"><h1>${SITE.hi}</h1><p>${SITE.tagHi}</p><p lang="en">${SITE.tagEn}</p>${searchBox}</div>
 <section id="results" class="wrap" aria-live="polite" hidden></section>
 <div id="browse">
 <section class="wrap">${heading('देवी-देवता', 'By god')}${godLinks(gods)}</section>
 <section class="wrap">${heading('संग्रह', 'Library')}${typeLinks(types)}</section>
+${channel ? `<section class="wrap videos">${heading('वीडियो', 'Videos')}<p>${esc(channel.name)}, YouTube पर <span lang="en">on YouTube</span></p>
+<ul class="plain">${channel.playlists.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">▶ ${esc(l.hi)} <span lang="en">${esc(l.en)}</span></a></li>`).join('')}
+<li><a href="${esc(channel.url)}" target="_blank" rel="noopener">सारे वीडियो <span lang="en">All videos</span></a></li></ul></section>` : ''}
 </div>`;
 
 export const library = ({ types, gods, items }) => `${top('संग्रह', `Library · ${items.length} prayers`, searchBox)}
@@ -119,7 +125,7 @@ ${i.note ? `<p class="why">${esc(i.note.hi)}<span lang="en">${esc(i.note.en)}</s
 <article class="wrap lyrics" data-id="${i.id}" data-voice="${esc(JSON.stringify(Object.fromEntries(Object.entries(i.voice || {}).map(([k, x]) => [k, { u: x.u, s: x.s }]))))}">
 ${i.lyrics_hi ? `<section class="hi" lang="${LANG_CODE[i.language] || 'hi'}" aria-label="${esc(label)}">${verses(i.lyrics_hi, i.changes.map(c => c.now))}</section>` : ''}
 ${i.lyrics_en ? `<section class="en" lang="hi-Latn" aria-label="English">${verses(i.lyrics_en, i.changes.map(c => c.nowEn))}</section>` : ''}
-${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्थ Meaning">${i.meaning.map(m => `<div>${m.verse.length ? `<p class="verse" lang="${LANG_CODE[i.language] || 'hi'}">${m.verse.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : ''}${m.lines.map(l => `<p${l.hi ? '' : ' lang="en"'}>${esc(l.text)}</p>`).join('')}</div>`).join('\n')}</section>` : ''}
+${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्थ Meaning">${i.meaning.map(m => `<div>${m.verse.length ? `<p class="verse" lang="${LANG_CODE[i.language] || 'hi'}">${m.verse.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : ''}${m.lines.map(l => `<p${l.hi ? '' : ' lang="en"'}>${esc(l.text)}</p>`).join('')}${m.video ? `<p class="vid"><a href="https://www.youtube.com/shorts/${m.video}" target="_blank" rel="noopener">▶ इसका अर्थ वीडियो में <span lang="en">Watch the meaning</span></a></p>` : ''}</div>`).join('\n')}</section>` : ''}
 </article>
 <div class="after">
 ${i.youtube.length || i.song ? `<section class="wrap audio" id="listen">${heading('सुनें', 'Listen')}

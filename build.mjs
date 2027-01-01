@@ -7,7 +7,7 @@ import * as v from './views.mjs';
 import { transliterate } from './translit.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube', 'audio', 'note', 'also'];
+const FIELDS = ['title_hi', 'title_en', 'type', 'language', 'author', 'tags', 'youtube', 'audio', 'note', 'also', 'meaning_videos'];
 const INDIC = /[\u0900-\u0DFF]/;
 
 function readPrayer(file, god, types) {
@@ -62,11 +62,14 @@ function readPrayer(file, god, types) {
   const typed = en.some(b => b.split('\n').some(l => !l.startsWith('#')));
   const lyrics_en = typed ? en.join('\n\n') : transliterate(lyrics_hi, ['Sanskrit', 'Prakrit'].includes(language));
   // One block of meaning for each verse: the verse is shown above its meaning
+  // meaning_videos: one YouTube id for each block of meaning, in order; - where there is none
+  const videos = (m.meaning_videos || '').split(/\s+/).filter(Boolean).map(x => x === '-' ? '' : x);
+  if (videos.some(x => x && !/^[A-Za-z0-9_-]{11}$/.test(x))) fail('meaning_videos: write the YouTube ids (11 letters each) in order, with - for a verse that has none.');
   const meaning = cut < 0 ? [] : rest.slice(cut + 1).map(b => b.trim()).filter(Boolean), lines = b => b.split('\n').filter(l => !l.startsWith('#'));
   const of = (hi.length ? hi : en).map(lines).filter(b => b.length), paired = of.length === meaning.length;
   if (meaning.length && !paired) console.warn(`Note: ${name} has ${of.length} verses and ${meaning.length} meanings, so the meanings are shown without the verses.`);
   return { id: `${god.slug}/${slug}`, slug, title_hi: m.title_hi, title_en: m.title_en, author: m.author || '', tags: m.tags || '', note: pair(m.note), changes, language, youtube, song, lyrics_hi, lyrics_en,
-    meaning: meaning.map((m, n) => ({ verse: paired ? of[n] : [], lines: lines(m).map(l => ({ text: l.trim(), hi: INDIC.test(l) })) })), god, type,
+    meaning: meaning.map((m, n) => ({ video: videos[n], verse: paired ? of[n] : [], lines: lines(m).map(l => ({ text: l.trim(), hi: INDIC.test(l) })) })), god, type,
     also: (m.also || '').split(/[\s,]+/).filter(Boolean), god_id: god.slug, god_slug: god.slug, god_hi: god.hi, god_en: god.en, color: god.color, icon: god.icon, type_id: type.slug, type_hi: type.hi, type_en: type.en };
 }
 
@@ -120,21 +123,31 @@ export function build(out = path.join(ROOT, 'dist')) {
   const write = (p, text) => { const f = path.join(tmp, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL, base = host ? `https://${host}` : '';
   const urls = [];
-  const page = (p, o) => { if (!o.noindex) urls.push(p); write(p + 'index.html', v.page({ canonical: base && base + (o.canonicalPath || p), ...o })); };
+  // The picture shown when a link is shared: the god's card, else the site's (made by tools/share.mjs)
+  const shareOf = slug => base && `${base}/assets/share/${fs.existsSync(path.join(ROOT, 'assets', 'share', `${slug}.jpg`)) ? slug : 'site'}.jpg`;
+  const page = (p, o) => { if (!o.noindex) urls.push(p); write(p + 'index.html', v.page({ channel: site.channel, canonical: base && base + (o.canonicalPath || p), share: shareOf(o.god || 'site'), ...o })); };
+  // A description names what is on the page and stays within what search results show
+  const clip = (t, n = 155) => t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)).replace(/[,;:]$/, '') + '…';
+  const names = list => list.map(i => i.title_en).join(', ');
 
   page('/', { nav: 'home', title: `${v.SITE.hi} | ${v.SITE.en}`, desc: 'Aarti, chalisa, bhajan, stotra and mantra lyrics in Hindi and English.',
-    body: v.home({ gods, types }) });
-  page('/library/', { nav: 'library', title: `Library | ${v.SITE.en}`, desc: 'All prayers.', body: v.library({ gods, types, items }) });
-  page('/jap/', { nav: 'jap', title: `जाप | Jap counter | ${v.SITE.en}`, desc: 'A simple jap (naam jaap) counter: tap to count, malas of 108, reset.', body: v.jap() });
+    body: v.home({ gods, types, channel: site.channel }) });
+  page('/library/', { nav: 'library', title: `Library | ${v.SITE.en}`, desc: clip(`All ${items.length} prayers in Hindi and English: ${types.map(t => t.en.toLowerCase()).join(', ')} for ${gods.filter(g => g.slug !== 'jain').map(g => g.en).join(', ')}.`), body: v.library({ gods, types, items }) });
+  page('/jap/', { nav: 'jap', title: `जाप | Jap counter | ${v.SITE.en}`, desc: 'A free jap (naam jaap) counter for your phone: tap to count, malas of 108 with a bell, works without internet.', body: v.jap() });
   page('/saved/', { nav: 'saved', title: `Saved | ${v.SITE.en}`, body: v.saved(), noindex: true });
   page('/recent/', { nav: 'recent', title: `Recently read | ${v.SITE.en}`, body: v.recent(), noindex: true });
   page('/settings/', { nav: 'settings', title: `Settings | ${v.SITE.en}`, body: v.settings(), noindex: true });
   page('/offline/', { title: `Offline | ${v.SITE.en}`, body: v.offline(), noindex: true });
-  for (const c of [...gods, ...types]) page(`/${c.slug}/`, { nav: 'library', title: `${c.hi} | ${c.en} lyrics in Hindi and English`, desc: `${c.en}: lyrics in Hindi and English.`,
+  for (const c of [...gods, ...types]) page(`/${c.slug}/`, { nav: 'library', god: gods.includes(c) ? c.slug : 'site', title: `${c.hi} | ${c.en} lyrics in Hindi and English`,
+    desc: clip(`${c.en} lyrics in Hindi and English, with meaning: ${names(items.filter(i => i.god_slug === c.slug || i.type_id === c.slug || i.also.includes(c.slug)))}.`),
     body: v.category({ ...c, kind: gods.includes(c) ? 'god' : 'type' }, gods.includes(c) ? types : gods, items) });
 
-  const reader = (p, i, nav, extra) => page(p, { reader: true, view: i.lyrics_hi ? 'hi' : 'en', title: `${i.title_hi} | ${i.title_en} lyrics`,
-    desc: `${i.title_en} lyrics in Hindi and English. ${i.lyrics_hi.split('\n').find(l => l && !l.startsWith('#')) || ''}`, body: v.reader(i, nav), ...extra });
+  const reader = (p, i, nav, extra) => {
+    const title = `${i.title_hi} | ${i.title_en} lyrics`, first = i.lyrics_hi.split('\n').find(l => l && !l.startsWith('#')) || '';
+    const has = [i.meaning.length && 'meaning', (i.song || i.youtube.length) && 'audio'].filter(Boolean).join(' and ');
+    page(p, { reader: true, god: i.god_slug, view: i.lyrics_hi ? 'hi' : 'en', title: title.length > 60 ? `${i.title_hi} | ${i.title_en}` : title,
+      desc: clip(`${i.title_en} lyrics in Hindi and English${has ? `, with ${has}` : ''}. ${first}`), body: v.reader(i, nav), ...extra });
+  };
   for (const i of items) {
     i.voice = readVoice(i);
     for (const x of [...Object.values(i.voice), ...(i.song ? [i.song] : [])]) { fs.mkdirSync(path.dirname(path.join(tmp, x.u)), { recursive: true }); fs.copyFileSync(x.file, path.join(tmp, x.u)); }

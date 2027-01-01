@@ -1,7 +1,7 @@
 title_hi: रघुपति राघव राजाराम
 title_en: Raghupati Raghav Raja Ram
 type: bhajan
-author: Traditional
+author: Shri Lakshmanacharya (Shri Nama Ramayanam), traditional
 tags: patit pavan sitaram, ram dhun, kirtan, gandhi ji, ram navami
 
 रघुपति राघव राजाराम।

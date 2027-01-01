@@ -617,7 +617,9 @@ const keep = async urls => {
 };
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
-  navigator.serviceWorker.ready.then(async () => {
+  // The offline copy waits until the page has settled, and is skipped where the visitor saves data or the connection is slow
+  const thin = navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''));
+  if (!thin) navigator.serviceWorker.ready.then(() => new Promise(r => setTimeout(r, 6000))).then(async () => {
     const c = await caches.open(bhakti.CACHE), want = ['/', '/library/', '/jap/', '/saved/', '/recent/', '/settings/', '/offline/', '/index.json', ...await icons()];
     if (lyrics?.dataset.id) want.push(location.pathname);
     const have = await Promise.all(want.map(u => c.match(u)));
