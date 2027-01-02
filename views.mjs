@@ -137,7 +137,7 @@ ${(() => { // Recordings are kept on the phone only when the visitor asks: they 
   const files = [...Object.values(i.voice || {}), ...(i.song ? [i.song] : [])];
   if (!files.length) return '';
   const mb = (files.reduce((n, f) => n + f.b, 0) / 1e6).toFixed(1);
-  return `<section class="wrap keepvoice" id="keepbox"><button type="button" class="btn ghost" id="keepvoice" data-urls="${esc(JSON.stringify(files.map(f => f.u)))}" hidden>${t(`⬇ रिकॉर्डिंग ऑफ़लाइन रखें · ${mb} MB`, `⬇ Save recordings offline · ${mb} MB`)}</button>
+  return `<section class="wrap keepvoice" id="keepbox"><button type="button" class="btn ghost" id="keepvoice" data-urls="${esc(JSON.stringify(files.map(f => f.u)))}" hidden>${t(`↓ रिकॉर्डिंग ऑफ़लाइन रखें · ${mb} MB`, `↓ Save recordings offline · ${mb} MB`)}</button>
 <p class="soft" id="keptvoice" hidden>✓ ${t('रिकॉर्डिंग इस डिवाइस पर है, बिना इंटरनेट भी सुन सकते हैं।', 'The recordings are on this device, to hear without internet.')} <button type="button" class="linkish" id="dropvoice">${t('हटाएँ', 'Remove')}</button></p>
 <p class="soft" id="keepnote" role="status" hidden></p></section>`;
 })()}

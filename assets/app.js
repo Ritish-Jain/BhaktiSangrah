@@ -311,7 +311,7 @@ if (lyrics) {
   // Read aloud: the recording of the prayer, or the voice of the phone or computer when there is none. The line being read is marked.
   const speak = $('#speak'), note = $('#speaknote'), synth = window.SpeechSynthesisUtterance && window.speechSynthesis;
   const tapes = JSON.parse(lyrics.dataset.voice || '{}'), kept = {}, player = new Audio();
-  let speaking = false, tape, loaded, parts = [], part = 0, utter, late, slow, rate = num('voice');
+  let speaking = false, tape, loaded, parts = [], part = 0, utter, late, slow, rate = num('voice'), heard = -1;
   const VOICE = { gu: 'gu-IN', mr: 'mr-IN', pa: 'pa-IN', en: 'en-IN', 'hi-Latn': 'en-IN' }; // Sanskrit and Prakrit are read by the Hindi voice
   const spoken = t => t.replace(/ॐ/g, 'ओम').replace(/ऽ/g, '').replace(/[।॥|]+/g, ',').replace(/[-–—]/g, ' ').trim();
   const collect = (device = false) => {
@@ -377,6 +377,7 @@ if (lyrics) {
       loaded = tape; player.src = kept[tape] || t.u; jump = true;
       player.defaultPlaybackRate = player.playbackRate = rate;
     }
+    heard = -1;
     if (jump) { if (player.readyState) player.currentTime = at; else player.onloadedmetadata = () => { player.onloadedmetadata = null; if (parts[part]?.at) player.currentTime = parts[part].at; }; }
     clearTimeout(late); late = setTimeout(useDevice, 10000);
     follow();
@@ -392,6 +393,8 @@ if (lyrics) {
   });
   player.addEventListener('timeupdate', () => {
     if (!speaking || !tape || player.seeking || player.readyState < 2) return;
+    // The recording is moving on: not stalled. Safari sends no new "playing" after a jump while it plays, so this is what stops the 10-second timer there
+    if (!player.paused && player.currentTime !== heard) { if (heard >= 0) { clearTimeout(late); clearTimeout(slow); if (note.textContent) say(''); } heard = player.currentTime; }
     let n = parts.length - 1;
     while (n > 0 && parts[n].at > player.currentTime + 0.1) n--;
     if (n !== part) { part = n; follow(); }
