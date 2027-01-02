@@ -58,7 +58,7 @@ if (q) {
   let data;
   const search = async () => {
     // A meaning is matched from the start of its words, so "art" does not find "heart"
-    data ??= (await index()).items.map(i => ({ ...i, t: loosen(`${i.h} ${i.e}`), x: loosen(i.x), n: (i.n || []).map(l => [l, ' ' + loosen(l).replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')]) }));
+    data ??= (await index()).items.map(i => ({ ...i, t: loosen(`${i.h} ${i.e}`), g: loosen(i.g || ''), x: loosen(i.x), n: (i.n || []).map(l => [l, ' ' + loosen(l).replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')]) }));
     if (!data.length) data = undefined;
     const words = loosen(q.value).split(/\s+/).filter(Boolean), raw = q.value.toLowerCase().split(/\s+/).filter(Boolean);
     $('#results').hidden = !words.length; $('#browse').hidden = !!words.length;
@@ -78,11 +78,18 @@ if (q) {
         const at = Math.min(...raw.map(w => text.toLowerCase().indexOf(w)).filter(x => x >= 0)), from = at > 60 && at < Infinity ? text.lastIndexOf(' ', at - 25) : -1;
         why = from > 0 ? '…' + text.slice(from + 1) : text; near = n;
       }
-      return { ...i, score, why, near };
+      return { ...i, score, why, near, own: words.every(w => i.t.includes(w) || i.g.includes(w)) };
     }).filter(Boolean).sort((a, b) => b.score - a.score || b.near - a.near);
-    const ul = list(hits, i => i.why ? `${i.u}#meaning` : i.u);
-    hits.forEach((i, n) => { if (i.why) ul.children[n].querySelector('.names').append(el('span', 'why', `${T('अर्थ', 'Meaning')} · ${i.why}`)); });
-    $('#results').replaceChildren(hits.length ? ul : el('p', 'empty', L('कुछ नहीं मिला। कोई नाम, भगवान का नाम, पाठ की कोई पंक्ति या अर्थ के शब्द लिखकर देखें।', 'No matches. Try a name, a god, a line from the lyrics or words from the meaning.')));
+    // Prayers named by the words (title or god) come first; ones that only mention them in the text wait behind a link, so "shani" does not list Ganesh Chalisa
+    const own = hits.filter(i => i.own), more = own.length ? hits.filter(i => !i.own) : [];
+    const show = items => { const ul = list(items, i => i.why ? `${i.u}#meaning` : i.u); items.forEach((i, n) => { if (i.why) ul.children[n].querySelector('.names').append(el('span', 'why', `${T('अर्थ', 'Meaning')} · ${i.why}`)); }); return ul; };
+    const out = [show(own.length ? own : hits)];
+    if (more.length) {
+      const b = el('button', 'linkish', L(`${more.length} और ${more.length > 1 ? "पाठों" : "पाठ"} में भी यह शब्द है`, `Also mentioned in ${more.length} more prayer${more.length > 1 ? 's' : ''}`)); b.type = 'button'; b.id = 'more';
+      b.addEventListener('click', () => b.replaceWith(show(more)));
+      out.push(b);
+    }
+    $('#results').replaceChildren(...(hits.length ? out : [el('p', 'empty', L('कुछ नहीं मिला। कोई नाम, भगवान का नाम, पाठ की कोई पंक्ति या अर्थ के शब्द लिखकर देखें।', 'No matches. Try a name, a god, a line from the lyrics or words from the meaning.'))]));
   };
   q.addEventListener('input', search);
   if (q.value) search();
