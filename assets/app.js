@@ -202,13 +202,19 @@ painters.push(() => {
 
 // Reader
 const lyrics = $('.lyrics'), bead = $('#bead');
-let lock;
+let lock, asking;
 async function keepAwake() {
   if (!(lyrics || bead) || !navigator.wakeLock) return;
   if (get('prefs', 'awake') === 0) { lock?.release(); lock = undefined; return; }
-  if (document.hidden || (lock && !lock.released)) return;
-  try { lock = await navigator.wakeLock.request('screen'); } catch {}
+  if (document.hidden || asking || (lock && !lock.released)) return;
+  asking = true;
+  try {
+    lock = await navigator.wakeLock.request('screen');
+    // The phone can take it back by itself (a call, Control Center, a notification): ask again while the page is in front
+    lock.addEventListener('release', () => setTimeout(keepAwake, 1000), { once: true });
+  } catch {} finally { asking = false; }
 }
+if (lyrics || bead) for (const e of ['pointerdown', 'pageshow', 'focus']) addEventListener(e, keepAwake, { passive: true }); // and at the next touch, if it was lost or refused
 if (lyrics) {
   if (location.hash === '#sudhar' && $('#sudhar')) $('#sudhar').open = true;
   const id = lyrics.dataset.id, body = document.body;
