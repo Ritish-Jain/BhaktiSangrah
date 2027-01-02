@@ -91,7 +91,14 @@ if (q) {
     }
     $('#results').replaceChildren(...(hits.length ? out : [el('p', 'empty', L('कुछ नहीं मिला। कोई नाम, भगवान का नाम, पाठ की कोई पंक्ति या अर्थ के शब्द लिखकर देखें।', 'No matches. Try a name, a god, a line from the lyrics or words from the meaning.'))]));
   };
-  q.addEventListener('input', search);
+  // ?q=shani in the address fills the box, and the address follows what is typed, so a search can be shared or reopened
+  const asked = new URLSearchParams(location.search).get('q');
+  if (asked && !q.value) q.value = asked;
+  q.addEventListener('input', () => {
+    const u = new URL(location.href); if (q.value.trim()) u.searchParams.set('q', q.value.trim()); else u.searchParams.delete('q');
+    history.replaceState(history.state, '', u);
+    search();
+  });
   if (q.value) search();
 }
 
