@@ -129,7 +129,7 @@ ${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्�
 </article>
 <div class="after">
 ${i.youtube.length || i.song ? `<section class="wrap audio" id="listen">${heading('सुनें', 'Listen')}
-${i.song ? `<audio id="song" controls loop preload="none" src="${i.song.u}"${i.song.loop ? ` data-loop="${i.song.loop}"` : ''} data-by="${esc(i.song.by)}" aria-label="${esc(i.song.by)}"></audio>${i.song.loop ? `
+${i.song ? `<audio id="song" controls${i.song.loop ? " loop" : ""} preload="none" src="${i.song.u}"${i.song.loop ? ` data-loop="${i.song.loop}"` : ''} data-by="${esc(i.song.by)}" aria-label="${esc(i.song.by)}"></audio>${i.song.loop ? `
 <button type="button" class="btn" id="songloop" aria-pressed="false" hidden>▶ चलाएँ <span lang="en">Play</span></button>` : ''}
 <p class="soft"><a href="${esc(i.song.from)}" target="_blank" rel="noopener">${esc(i.song.by.endsWith(', ' + i.song.licence.replace(/^©\s*/, '')) ? i.song.by.slice(0, i.song.by.lastIndexOf(', ')) : i.song.by)}</a> · <a href="${esc(i.song.terms)}" target="_blank" rel="noopener license">${esc(i.song.licence)}</a></p>
 <p class="soft" id="songnote" role="status" hidden></p>` : ''}
