@@ -228,5 +228,5 @@ html:has(#bead), html:has(#bead) body { touch-action: manipulation; } /* no zoom
 .videos li a { display: inline-block; padding-block: .6rem; }
 .meaning .vid { margin-top: .4rem; }
 .meaning .vid a { display: inline-block; padding-block: .7rem; font-size: .95rem; }
-.lyrics .meaning .vid [lang="en"] { display: inline; font-size: inherit; color: inherit; }
+.lyrics .meaning .vid [lang="en"] { display: inline; padding: 0; text-indent: 0; font-size: inherit; color: inherit; }
 body.reader .foot { padding-bottom: 6rem; }
