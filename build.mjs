@@ -125,7 +125,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   const urls = [];
   // The picture shown when a link is shared: the god's card, else the site's (made by tools/share.mjs)
   const shareOf = slug => base && `${base}/assets/share/${fs.existsSync(path.join(ROOT, 'assets', 'share', `${slug}.jpg`)) ? slug : 'site'}.jpg`;
-  const page = (p, o) => { if (!o.noindex) urls.push(p); write(p + 'index.html', v.page({ channel: site.channel, canonical: base && base + (o.canonicalPath || p), share: shareOf(o.god || 'site'), ...o })); };
+  const page = (p, o) => { if (!o.noindex) urls.push(p); write(p + 'index.html', v.page({ channel: site.channel, maker: site.maker, canonical: base && base + (o.canonicalPath || p), share: shareOf(o.god || 'site'), ...o })); };
   // A description names what is on the page and stays within what search results show
   const clip = (t, n = 155) => t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)).replace(/[,;:]$/, '') + '…';
   const names = list => list.map(i => i.title_en).join(', ');
@@ -136,7 +136,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   page('/jap/', { nav: 'jap', title: `जाप | Jap counter | ${v.SITE.en}`, desc: 'A free jap (naam jaap) counter for your phone: tap to count, malas of 108 with a bell, works without internet.', body: v.jap() });
   page('/saved/', { nav: 'saved', title: `Saved | ${v.SITE.en}`, body: v.saved(), noindex: true });
   page('/recent/', { nav: 'recent', title: `Recently read | ${v.SITE.en}`, body: v.recent(), noindex: true });
-  page('/settings/', { nav: 'settings', title: `Settings | ${v.SITE.en}`, body: v.settings(), noindex: true });
+  page('/settings/', { nav: 'settings', title: `Settings | ${v.SITE.en}`, body: v.settings(site.maker), noindex: true });
   page('/offline/', { title: `Offline | ${v.SITE.en}`, body: v.offline(), noindex: true });
   for (const c of [...gods, ...types]) page(`/${c.slug}/`, { nav: 'library', god: gods.includes(c) ? c.slug : 'site', title: `${c.hi} | ${c.en} lyrics in Hindi and English`,
     desc: clip(`${c.en} lyrics in Hindi and English, with meaning: ${names(items.filter(i => i.god_slug === c.slug || i.type_id === c.slug || i.also.includes(c.slug)))}.`),

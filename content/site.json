@@ -16,6 +16,10 @@
     { "slug": "adinath", "hi": "आदिनाथ जी",  "en": "Adinath Ji",  "color": "#7a4a1e" },
     { "slug": "jain",    "hi": "जैन पाठ",    "en": "Jain prayers", "color": "#8c2f39" }
   ],
+  "maker": { "name": "Ritish Jain", "links": [
+    { "name": "GitHub", "url": "https://github.com/Ritish-Jain" },
+    { "name": "LinkedIn", "url": "https://www.linkedin.com/in/ritishjain/" }
+  ] },
   "channel": {
     "name": "Pavanputra Katha", "url": "https://www.youtube.com/@pavanputra_katha",
     "playlists": [

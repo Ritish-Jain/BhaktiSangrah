@@ -23,7 +23,7 @@ const I = {
   gear: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
 };
 
-export function page({ title, desc = '', body, canonical, share, channel, reader, view, nav, noindex }) {
+export function page({ title, desc = '', body, canonical, share, channel, maker, reader, view, nav, noindex }) {
   const link = (href, icon, text, key) => `<a href="${href}"${nav === key ? ' aria-current="page"' : ''}>${icon}<span>${text}</span></a>`;
   const main = [link('/', I.home, 'Home', 'home'), link('/library/', I.book, 'Library', 'library'), link('/jap/', I.mala, 'Jap', 'jap'), link('/saved/', I.heart, 'Saved', 'saved'), link('/recent/', I.clock, 'Recent', 'recent')].join('');
   return `<!doctype html>
@@ -54,7 +54,7 @@ ${share ? `<meta property="og:image" content="${esc(share)}"><meta property="og:
 ${nav === 'settings' ? '<a class="icon" id="closesettings" href="/" aria-label="सेटिंग बंद करें Close settings">✕</a>' : `<a class="icon" href="/settings/" aria-label="Settings">${I.gear}</a>`}
 </div></header>
 <main id="main" tabindex="-1">${body}</main>
-${channel ? `<footer class="wrap foot"><p>YouTube पर भजन, जाप और हनुमान चालीसा का अर्थ: <a href="${esc(channel.url)}" target="_blank" rel="noopener">${esc(channel.name)}</a></p></footer>` : ''}
+${channel || maker ? `<footer class="wrap foot">${channel ? `<p>YouTube पर भजन, जाप और हनुमान चालीसा का अर्थ: <a href="${esc(channel.url)}" target="_blank" rel="noopener">${esc(channel.name)}</a></p>` : ''}${maker ? `<p>बनाया <span lang="en">Made by</span> ${esc(maker.name)}${links(maker)}</p>` : ''}</footer>` : ''}
 </body>
 </html>
 `;
@@ -168,7 +168,8 @@ export const saved = () => `${top('पसंदीदा', 'Saved prayers')}
 <p class="soft">क्रम बदलने के लिए ≡ को पकड़कर खींचें। <span lang="en">Drag ≡ to change the order.</span></p></section>
 <section class="wrap">${heading('पाठ जोड़ें', 'Add prayers')}<input id="pick" type="search" autocomplete="off" aria-label="खोजें Search" placeholder="Search aarti, bhajan, mantra…"><ul class="list" id="picklist"></ul></section>`;
 
-export const settings = () => `${top('सेटिंग', 'Settings')}
+const links = m => m.links.map(l => ` · <a href="${esc(l.url)}" target="_blank" rel="noopener me">${esc(l.name)}</a>`).join('');
+export const settings = (maker) => `${top('सेटिंग', 'Settings')}
 <section class="wrap narrow"><h2>Reading</h2>${prefs()}
 <h2>फ़ोन पर ऐप <span lang="en">Put it on your home screen</span></h2>
 <div id="install"><p>Opens like an app, with its own icon.</p>
@@ -183,7 +184,10 @@ export const settings = () => `${top('सेटिंग', 'Settings')}
 <form id="ask"><label for="askname">नाम <span lang="en">Name of the prayer</span></label><input id="askname" autocomplete="off" placeholder="जैसे: शिव चालीसा" maxlength="120">
 <label for="asklink">लिंक <span lang="en">Link, if you have one (YouTube or a page)</span></label><input id="asklink" type="url" inputmode="url" autocomplete="off" placeholder="https://" maxlength="500">
 <input name="website" id="askweb" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
-<button class="btn">भेजें <span lang="en">Send</span></button><p id="ask-note" class="soft" role="status">हम इसे देखकर वेबसाइट पर जोड़ेंगे। <span lang="en">We will look at it and add it to the website.</span></p></form></section>`;
+<button class="btn">भेजें <span lang="en">Send</span></button><p id="ask-note" class="soft" role="status">हम इसे देखकर वेबसाइट पर जोड़ेंगे। <span lang="en">We will look at it and add it to the website.</span></p></form>${maker ? `
+<h2>परिचय <span lang="en">About</span></h2>
+<p>भक्ति संग्रह ${esc(maker.name)} ने बनाया है, ताकि आरती, चालीसा, भजन और मंत्र सही शब्दों और सरल अर्थ के साथ फ़ोन पर हमेशा पास रहें। <span lang="en">BhaktiSangrah is made by ${esc(maker.name)}, so that prayers are always at hand on your phone, with the right words and a simple meaning. It is free, with no ads.</span></p>
+<p class="links">${maker.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener me">${esc(l.name)}</a>`).join(' ')}</p>` : ''}</section>`;
 export const offline = () => `${top('इंटरनेट नहीं है', 'You are offline')}<section class="wrap"><p>यह पेज इस डिवाइस पर नहीं है। <span lang="en">This page is not saved on this device. These are:</span></p><div id="offlinelist"></div></section>`;
 export const notFound = () => `${top('पेज नहीं मिला', 'Page not found')}<section class="wrap"><p class="links"><a href="/">मुख्य पेज पर जाएँ <span lang="en">Go to the home page</span></a></p></section>`;
 

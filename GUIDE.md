@@ -52,6 +52,11 @@ To change or remove a prayer, edit or delete its file.
 paste the text and press **Commit changes**. The website updates by itself in about a minute.
 If something in the file is wrong, the website stays as it was, and the Vercel build log says which file and why.
 
+## Your name on the website
+
+"Made by" at the bottom of every page and the About part of Settings come from `maker` in `content/site.json`:
+your name and links (GitHub, LinkedIn). Change or remove them there.
+
 ## Your YouTube channel
 
 The channel and its playlists, shown on the home page and at the bottom of every page, are under `channel` in
