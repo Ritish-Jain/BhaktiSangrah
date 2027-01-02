@@ -384,9 +384,9 @@ if (lyrics) {
   };
   player.addEventListener('playing', () => {
     clearTimeout(late); clearTimeout(slow); say('');
-    // Keep a copy, so it can be heard later without internet
-    const u = tapes[loaded]?.u;
-    if (u && !kept[loaded] && window.caches) { kept[loaded] = u; caches.open(bhakti.CACHE).then(async c => await c.match(u) || keep([u])).catch(() => {}); }
+    // Keep a copy, so it can be heard later without internet; not of a very long one (Sundarkand), which would use a lot of mobile data
+    const u = tapes[loaded]?.u, long = (tapes[loaded]?.s.at(-1) || 0) > 1200;
+    if (u && !long && !kept[loaded] && window.caches) { kept[loaded] = u; caches.open(bhakti.CACHE).then(async c => await c.match(u) || keep([u])).catch(() => {}); }
   });
   player.addEventListener('waiting', () => {
     if (!speaking || !tape) return;
