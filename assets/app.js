@@ -301,9 +301,9 @@ if (lyrics) {
     const now = $(`.lyrics .${body.dataset.view}`), hindi = $('.lyrics .hi');
     let rows = [...now.querySelectorAll('p span')], words = rows, kind = hindi && 'hi';
     if (now.matches('.meaning')) {
-      const inHindi = now.querySelector('p:not(.verse):not([lang])');
+      const inHindi = now.querySelector('p:not(.verse):not(.vid):not([lang])');
       kind = inHindi && 'meaning';
-      words = rows = [...now.querySelectorAll(inHindi ? '.verse span, p:not(.verse):not([lang])' : 'p[lang="en"]')];
+      words = rows = [...now.querySelectorAll(inHindi ? '.verse span, p:not(.verse):not(.vid):not([lang])' : 'p[lang="en"]')];
     } else if (now.matches('.en') && hindi) {
       // English letters are read from the Hindi lines, which sound right
       words = [...hindi.querySelectorAll('p span')];

@@ -222,7 +222,7 @@ html:has(#bead), html:has(#bead) body { touch-action: manipulation; } /* no zoom
 @media print { .bar, .tools, .icons, .after, .controls, .line, .fixes { display: none; } }
 
 /* Footer, the videos on the home page, and the video for a verse's meaning */
-.foot { padding-block: 2rem 3rem; color: var(--soft, #6b5540); font-size: .95rem; border-top: 1px solid var(--line, #e7d9bd); margin-top: 2rem; }
+.foot { padding-block: 2rem 3rem; color: var(--muted); font-size: .95rem; border-top: 1px solid var(--line); margin-top: 2rem; }
 .foot a, .videos a, .meaning .vid a { color: var(--accent); }
 .videos ul.plain { list-style: none; padding: 0; margin: .5rem 0 0; }
 .videos li a { display: inline-block; padding-block: .6rem; }

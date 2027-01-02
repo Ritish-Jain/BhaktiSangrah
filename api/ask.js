@@ -7,9 +7,11 @@ const plain = s => String(s ?? '').replace(/[`\u0000-\u0008\u000b-\u001f\u007f]/
 
 export async function POST(request) {
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return reply(403, 'Please send from the website.');
+  let from; try { from = origin && new URL(origin).host; } catch {}
+  if (origin && from !== new URL(request.url).host) return reply(403, 'Please send from the website.');
   let d;
   try { d = await request.json(); } catch { return reply(400, 'Could not read the form.'); }
+  if (!d || typeof d !== 'object') return reply(400, 'Could not read the form.');
   const name = plain(d.name), link = plain(d.link);
   // Bots fill the hidden field or send at once: tell them it worked and do nothing
   if (d.website || !(d.ms >= 2000)) return reply(200, 'sent');
