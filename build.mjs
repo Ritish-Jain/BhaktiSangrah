@@ -37,7 +37,7 @@ function readPrayer(file, god, types) {
     if (!by || !licence || ![from, terms].every(x => /^https:\/\//.test(x || ''))) fail('audio: write "file.m4a | title and singer | page it is from | licence | link of the licence".');
     const loop = again ? +(again.match(/^loop\s+(\d+(?:\.\d+)?)$/)?.[1] || NaN) : 0;
     if (Number.isNaN(loop)) fail('audio: the last part, for a sound that repeats, is written "loop 17.297", the length of one round in seconds.');
-    song = { loop, file: at, u: `/voice/${god.slug}/${f.slice(0, -4)}.${createHash('sha1').update(fs.readFileSync(at)).digest('hex').slice(0, 8)}.m4a`, by, from, licence, terms };
+    song = { loop, file: at, u: `/voice/${god.slug}/${f.slice(0, -4)}.${createHash('sha1').update(fs.readFileSync(at)).digest('hex').slice(0, 8)}.m4a`, by, from, licence, terms, b: fs.statSync(at).size };
   }
 
   // After a line with only ---, everything is the meaning
@@ -88,7 +88,7 @@ function readVoice(i) {
     const file = `${base}.${part}.m4a`;
     if (!made[part] || !fs.existsSync(file)) continue;
     if (made[part].lines.join('\n') !== now[part].join('\n')) { console.warn(`Note: the words of ${i.id} (${part === 'hi' ? 'lyrics' : 'meaning'}) changed after the recording, so Listen uses the voice of the phone there.`); continue; }
-    out[part] = { file, u: `/voice/${i.id}.${part}.${createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 8)}.m4a`, s: made[part].start };
+    out[part] = { file, u: `/voice/${i.id}.${part}.${createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 8)}.m4a`, s: made[part].start, b: fs.statSync(file).size };
   }
   return out;
 }

@@ -230,3 +230,5 @@ body.reader .foot { padding-bottom: 6rem; }
 .foot p + p { margin-top: .5rem; }
 /* The chosen language for the site's own words (Settings): the other one is hidden */
 :root:not([data-ui="hi"]) .l-hi, [data-ui="hi"] .l-en { display: none !important; }
+.keepvoice .btn { width: 100%; }
+.linkish { padding: .4rem .2rem; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }

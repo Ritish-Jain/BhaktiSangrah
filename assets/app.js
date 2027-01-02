@@ -384,9 +384,6 @@ if (lyrics) {
   };
   player.addEventListener('playing', () => {
     clearTimeout(late); clearTimeout(slow); say('');
-    // Keep a copy, so it can be heard later without internet; not of a very long one (Sundarkand), which would use a lot of mobile data
-    const u = tapes[loaded]?.u, long = (tapes[loaded]?.s.at(-1) || 0) > 1200;
-    if (u && !long && !kept[loaded] && window.caches) { kept[loaded] = u; caches.open(bhakti.CACHE).then(async c => await c.match(u) || keep([u])).catch(() => {}); }
   });
   player.addEventListener('waiting', () => {
     if (!speaking || !tape) return;
@@ -410,18 +407,15 @@ if (lyrics) {
   let loopStop = () => {};
   if (song) {
     const u = song.getAttribute('src'), say = text => { const p = $('#songnote'); p.replaceChildren(text || ''); p.hidden = !text; };
-    let copy = !window.caches;
-    if (window.caches) caches.open(bhakti.CACHE).then(c => c.match(u)).then(async r => {
+    if (window.caches) caches.open(bhakti.CACHE).then(c => c.match(u)).then(async r => { // kept on this device by the visitor
       if (!r) return;
-      const b = await r.blob(); copy = true;
+      const b = await r.blob();
       if (song.paused && !song.currentTime) song.src = URL.createObjectURL(b);
     }).catch(() => {});
     song.addEventListener('play', () => {
       hush(); say('');
       if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: document.title.split(' | ')[0], artist: song.dataset.by });
     });
-    // Someone who listens for a while gets a copy, to hear it later without internet
-    song.addEventListener('timeupdate', () => { if (!copy && song.currentTime > 15) { copy = true; keep([u]).catch(() => {}); } });
     const failed = () => say(L('यह नहीं चल सका। इंटरनेट देखकर पेज फिर से खोलें।', 'This could not play. Please check the internet and open the page again.'));
     song.addEventListener('error', failed);
 
@@ -449,7 +443,6 @@ if (lyrics) {
             if (!r.ok) throw new Error(r.status);
             buf = await ctx.decodeAudioData(await r.arrayBuffer());
             clearTimeout(slow); say('');
-            if (!copy) { copy = true; keep([u]).catch(() => {}); }
           }
           if (!src) {
             src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
@@ -528,6 +521,28 @@ if (lyrics) {
     else if (document.fullscreenElement) document.exitFullscreen();
   });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) focus(false); });
+
+  // Recordings are kept on this device only when the visitor asks (the button under the prayer): they can be large
+  const kv = $('#keepvoice');
+  if (kv && window.caches) {
+    const urls = JSON.parse(kv.dataset.urls), note = $('#keepnote');
+    const paint = async () => {
+      const c = await caches.open(bhakti.CACHE), all = (await Promise.all(urls.map(u => c.match(u)))).every(Boolean);
+      kv.hidden = all; $('#keptvoice').hidden = !all;
+    };
+    kv.addEventListener('click', async () => {
+      kv.disabled = true; note.hidden = false; note.replaceChildren(L('रख रहे हैं…', 'Saving…'));
+      try { if (await keep(urls) < urls.length) throw 0; note.hidden = true; }
+      catch { note.replaceChildren(L('नहीं रखा जा सका। इंटरनेट देखकर फिर कोशिश करें।', 'Could not save. Check the internet connection and try again.')); }
+      kv.disabled = false; paint();
+    });
+    $('#dropvoice').addEventListener('click', async () => {
+      const c = await caches.open(bhakti.CACHE); await Promise.all(urls.map(u => c.delete(u)));
+      for (const k of Object.keys(kept)) delete kept[k];
+      paint();
+    });
+    paint().catch(() => {});
+  }
 
   const wa = $('#wa');
   if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(`${wa.dataset.title}\n${location.origin}${wa.dataset.path}`);

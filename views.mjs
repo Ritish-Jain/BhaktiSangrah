@@ -133,6 +133,14 @@ ${i.lyrics_en ? `<section class="en" lang="hi-Latn" aria-label="English">${verse
 ${i.meaning.length ? `<section class="meaning" lang="hi" aria-label="अर्थ Meaning">${i.meaning.map(m => `<div>${m.verse.length ? `<p class="verse" lang="${LANG_CODE[i.language] || 'hi'}">${m.verse.map(l => `<span>${esc(l)}</span>`).join('\n')}</p>` : ''}${m.lines.map(l => `<p${l.hi ? '' : ' lang="en"'}>${esc(l.text)}</p>`).join('')}${m.video ? `<p class="vid"><a href="https://www.youtube.com/shorts/${m.video}" target="_blank" rel="noopener">▶ ${t('इसका अर्थ वीडियो में', 'Watch the meaning')}</a></p>` : ''}</div>`).join('\n')}</section>` : ''}
 </article>
 <div class="after">
+${(() => { // Recordings are kept on the phone only when the visitor asks: they can be large
+  const files = [...Object.values(i.voice || {}), ...(i.song ? [i.song] : [])];
+  if (!files.length) return '';
+  const mb = (files.reduce((n, f) => n + f.b, 0) / 1e6).toFixed(1);
+  return `<section class="wrap keepvoice" id="keepbox"><button type="button" class="btn ghost" id="keepvoice" data-urls="${esc(JSON.stringify(files.map(f => f.u)))}" hidden>${t(`⬇ रिकॉर्डिंग ऑफ़लाइन रखें · ${mb} MB`, `⬇ Save recordings offline · ${mb} MB`)}</button>
+<p class="soft" id="keptvoice" hidden>✓ ${t('रिकॉर्डिंग इस डिवाइस पर है, बिना इंटरनेट भी सुन सकते हैं।', 'The recordings are on this device, to hear without internet.')} <button type="button" class="linkish" id="dropvoice">${t('हटाएँ', 'Remove')}</button></p>
+<p class="soft" id="keepnote" role="status" hidden></p></section>`;
+})()}
 ${i.youtube.length || i.song ? `<section class="wrap audio" id="listen">${heading('सुनें', 'Listen')}
 ${i.song ? `<audio id="song" controls${i.song.loop ? " loop" : ""} preload="none" src="${i.song.u}"${i.song.loop ? ` data-loop="${i.song.loop}"` : ''} data-by="${esc(i.song.by)}" aria-label="${esc(i.song.by)}"></audio>${i.song.loop ? `
 <button type="button" class="btn" id="songloop" aria-pressed="false" hidden>▶ ${t('चलाएँ', 'Play')}</button>` : ''}
@@ -186,7 +194,7 @@ export const settings = (maker) => `${top('सेटिंग', 'Settings')}
 <div data-phone="iphone"><h3>iPhone, iPad</h3><ol><li>${t('यह वेबसाइट Safari में खोलें।', 'Open this website in Safari.')}</li><li>${t(`Share ${shareIcon} दबाएँ। न दिखे तो पहले ••• दबाएँ।`, `Tap Share ${shareIcon}. If you do not see it, tap ••• first.`)}</li><li>${t('नीचे जाकर <b>Add to Home Screen</b> दबाएँ, फिर <b>Add</b>।', 'Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.')}</li></ol></div>
 <div data-phone="android"><h3>Android</h3><ol><li>${t('यह वेबसाइट Chrome में खोलें।', 'Open this website in Chrome.')}</li><li>${t('ऊपर दाईं ओर तीन बिंदु ⋮ दबाएँ।', 'Tap the three dots ⋮ at the top right.')}</li><li>${t('<b>Add to Home screen</b> दबाएँ, फिर <b>Install</b> या <b>Add</b>।', 'Tap <b>Add to Home screen</b>, then <b>Install</b> or <b>Add</b>.')}</li></ol></div></div>
 <p id="installed" hidden>${t('यह ऐप आपके फ़ोन पर है।', 'It is on your home screen.')}</p>
-<h2>${t('बिना इंटरनेट', 'Without internet')}</h2><p>${t('जो पाठ आप खोलते हैं, वे अपने-आप इस डिवाइस पर रख लिए जाते हैं। चाहें तो सारे पाठ अभी रख लें। वीडियो के लिए हमेशा इंटरनेट चाहिए।', 'Prayers you open are kept on this device by themselves. You can also keep all of them now. Videos always need internet.')}</p>
+<h2>${t('बिना इंटरनेट', 'Without internet')}</h2><p>${t('जो पाठ आप खोलते हैं, वे अपने-आप इस डिवाइस पर रख लिए जाते हैं। चाहें तो सारे पाठ अभी रख लें। रिकॉर्डिंग इसमें शामिल नहीं हैं, क्योंकि वे बड़ी हो सकती हैं: उन्हें पाठ के पेज से रखें। वीडियो के लिए हमेशा इंटरनेट चाहिए।', 'Prayers you open are kept on this device by themselves. You can also keep all of them now. Recordings are not included, as they can be large: keep one from its prayer page. Videos always need internet.')}</p>
 <button class="btn" id="saveall">${t('सारे पाठ इस डिवाइस पर रखें', 'Save all prayers on this device')}</button><p id="saveall-note" class="soft" role="status"></p>
 <p class="soft">${t('पसंदीदा और सेटिंग केवल इसी डिवाइस पर रहते हैं।', 'Favourites and settings are kept on this device only.')}</p>
 <h2>${t('पाठ जोड़ें', 'Add a prayer')}</h2>
