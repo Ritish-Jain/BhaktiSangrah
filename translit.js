@@ -43,7 +43,7 @@ function word(w, keepA) {
 
 export function transliterate(text, keepA = false) {
   return text.split('\n').map(line => {
-    const s = line.replace(/[०-९]/g, d => d.charCodeAt(0) - 0x966).replace(/\s*[।॥|]+\s*$/, '').replace(/[।॥]/g, ',')
+    const s = line.replace(/[०-९]/g, d => d.charCodeAt(0) - 0x966).replace(/\s*॥\s*([0-9]+)\s*॥\s*$/, ' ($1)').replace(/\s*[।॥|]+\s*$/, '').replace(/[।॥]/g, ',')
       .replace(/[\u0900-\u0963\u0970-\u097F]+/g, w => word(w, keepA));
     return s.replace(/[a-z]/, c => c.toUpperCase());
   }).join('\n');
