@@ -32,6 +32,8 @@ for someone holding a phone during prayer: large text, nothing in the way, and i
 - **Save** prayers for a daily routine, drag them into order, and read them one after another. Swipe left or right, or use
   the ‹ › buttons, to move to the next prayer. A small counter shows how many times a prayer was read today.
 - **Share** on WhatsApp with a card showing the god's picture and the prayer's name.
+- **Language**: menus, buttons and messages in English (the default) or Hindi, chosen in Settings. The prayers themselves
+  stay in their own language.
 - **Offline** reading of every prayer opened before, or of all of them at once. It can be added to a phone's home screen.
 
 ## How it is built

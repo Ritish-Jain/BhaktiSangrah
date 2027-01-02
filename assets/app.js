@@ -1,5 +1,8 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text || ''; return n; };
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text instanceof Node) n.append(text); else n.textContent = text || ''; return n; };
+// The site's own words in both languages; the style shows the one chosen in Settings, so a switch changes them at once
+const L = (hi, en) => { const f = document.createDocumentFragment(), e = el('span', 'l-en', en); e.lang = 'en'; f.append(el('span', 'l-hi', hi), e); return f; };
+const T = (hi, en) => document.documentElement.dataset.ui === 'hi' ? hi : en; // for an alert or a label, which cannot hold both
 
 // Favourites, reading position and settings. Every entry is {v: value, t: time}, and the newest wins when two tabs are open.
 let state = bhakti.load();
@@ -10,6 +13,13 @@ if (state.lists) { // the older "My lists" are now part of Saved
 const get = (group, key) => state[group][key]?.v;
 const painters = [];
 const repaint = () => { bhakti.apply(state); painters.forEach(f => f()); };
+// Attributes kept in both languages (data-hi-placeholder beside placeholder, and so on) get the chosen one
+painters.push(() => {
+  for (const a of ['aria-label', 'placeholder', 'title']) $$(`[data-hi-${a}]`).forEach(n => {
+    if (!n.hasAttribute(`data-en-${a}`)) n.setAttribute(`data-en-${a}`, n.getAttribute(a) || '');
+    n.setAttribute(a, n.getAttribute(`data-${T('hi', 'en')}-${a}`));
+  });
+});
 const set = (group, key, v) => {
   state = merge(bhakti.load(), state); // another tab may have saved something
   state[group][key] = { v, t: Date.now() };
@@ -33,7 +43,8 @@ const list = (items, href = i => i.u) => {
     const em = el('span', 'emblem', i.p ? '' : i.m); em.style.setProperty('--god', i.c); em.setAttribute('aria-hidden', 'true');
     if (i.p) { const img = el('img'); img.src = i.p; img.alt = ''; img.width = img.height = 46; em.append(img); }
     const n = el('span', 'names'); n.append(el('span', 't-hi', i.h), el('span', 't-en', i.e));
-    a.append(em, n, el('span', 'tag', i.y + (i.a ? ' ♪' : '')));
+    const tag = el('span', 'tag', L(i.y, i.ye || i.y)); if (i.a) tag.append(' ♪');
+    a.append(em, n, tag);
     const li = el('li'); li.append(a); ul.append(li);
   }
   return ul;
@@ -70,8 +81,8 @@ if (q) {
       return { ...i, score, why, near };
     }).filter(Boolean).sort((a, b) => b.score - a.score || b.near - a.near);
     const ul = list(hits, i => i.why ? `${i.u}#meaning` : i.u);
-    hits.forEach((i, n) => { if (i.why) ul.children[n].querySelector('.names').append(el('span', 'why', `अर्थ · ${i.why}`)); });
-    $('#results').replaceChildren(hits.length ? ul : el('p', 'empty', 'कुछ नहीं मिला। No matches. Try a name, a god, a line from the lyrics or words from the meaning.'));
+    hits.forEach((i, n) => { if (i.why) ul.children[n].querySelector('.names').append(el('span', 'why', `${T('अर्थ', 'Meaning')} · ${i.why}`)); });
+    $('#results').replaceChildren(hits.length ? ul : el('p', 'empty', L('कुछ नहीं मिला। कोई नाम, भगवान का नाम, पाठ की कोई पंक्ति या अर्थ के शब्द लिखकर देखें।', 'No matches. Try a name, a god, a line from the lyrics or words from the meaning.')));
   };
   q.addEventListener('input', search);
   if (q.value) search();
@@ -82,7 +93,7 @@ const recentBox = $('#recent'), savedBox = $('#savedlist');
 if (recentBox) painters.push(async () => {
   const by = new Map((await index()).items.map(i => [String(i.id), i]));
   const items = Object.entries(state.recents).sort((a, b) => b[1].t - a[1].t).map(([id]) => by.get(id)).filter(Boolean).slice(0, 20);
-  recentBox.replaceChildren(items.length ? list(items) : el('p', 'empty', 'अभी कुछ नहीं पढ़ा। Nothing here yet. Prayers you open will show here.'));
+  recentBox.replaceChildren(items.length ? list(items) : el('p', 'empty', L('अभी कुछ नहीं पढ़ा। जो पाठ आप खोलेंगे, वे यहाँ दिखेंगे।', 'Nothing here yet. Prayers you open will show here.')));
 });
 // Saved prayers, in the order chosen by dragging. New ones go to the end.
 const savedIds = () => {
@@ -107,10 +118,10 @@ if (savedBox) {
     const mine = savedIds().map(id => by.get(id)).filter(Boolean), ids = mine.map(i => i.id), key = document.activeElement?.dataset.key;
     $('#savedempty').hidden = !!mine.length; $('#savedbar').hidden = !mine.length;
     if (mine.length) $('#startsaved').href = `${mine[0].u}?list=saved`;
-    $('#savedcount').textContent = mine.length === 1 ? '1 prayer' : `${mine.length} prayers`;
+    $('#savedcount').replaceChildren(L(`${mine.length} पाठ`, mine.length === 1 ? '1 prayer' : `${mine.length} prayers`));
     const rows = [...list(mine, i => `${i.u}?list=saved`).children];
     rows.forEach((li, n) => {
-      const i = mine[n], del = btn('icon', '✕', `${i.e}: remove`, `del ${i.id}`), grip = btn('icon grip', '≡', `${i.e}: drag, or use the up and down arrow keys, to move`, `grip ${i.id}`);
+      const i = mine[n], del = btn('icon', '✕', T(`${i.h}: हटाएँ`, `${i.e}: remove`), `del ${i.id}`), grip = btn('icon grip', '≡', T(`${i.h}: खींचें, या ऊपर-नीचे के तीर दबाएँ`, `${i.e}: drag, or use the up and down arrow keys, to move`), `grip ${i.id}`);
       li.dataset.id = i.id; li.append(del, grip);
       del.addEventListener('click', () => save(i.id, false));
       grip.addEventListener('keydown', e => {
@@ -123,7 +134,7 @@ if (savedBox) {
     savedBox.replaceChildren(...rows);
     const words = loosen($('#pick').value).split(/\s+/).filter(Boolean);
     $('#picklist').replaceChildren(...items.filter(i => !ids.includes(i.id) && words.every(w => loosen(`${i.h} ${i.e} ${i.x}`).includes(w))).map(i => {
-      const li = list([i]).firstChild, b = btn('pickrow', '', `${i.h} ${i.e}: add`, `add ${i.id}`);
+      const li = list([i]).firstChild, b = btn('pickrow', '', T(`${i.h}: जोड़ें`, `${i.e}: add`), `add ${i.id}`);
       b.append(...li.firstChild.childNodes); b.lastChild.textContent = '+';
       b.addEventListener('click', () => save(i.id, true));
       li.replaceChildren(b); return li;
@@ -241,13 +252,13 @@ if (lyrics) {
     tally.addEventListener('touchend', e => e.preventDefault(), { passive: false });
     tally.addEventListener('click', e => { if (!e.detail) putTimes(times() + 1); }); // Enter or Space
     $('#tallyless').addEventListener('click', () => putTimes(times() - 1));
-    $('#tallyreset').addEventListener('click', () => { if (times() && confirm('गिनती 0 करें? Reset the count to 0?')) putTimes(0); });
+    $('#tallyreset').addEventListener('click', () => { if (times() && confirm(T('गिनती 0 करें?', 'Reset the count to 0?'))) putTimes(0); });
     painters.push(() => {
       const n = times();
       $('#tallyn').textContent = n.toLocaleString('en-IN');
-      tally.setAttribute('aria-label', `${n}. छूकर गिनें Tap to count`);
+      tally.setAttribute('aria-label', T(`${n}. छूकर गिनें`, `${n}. Tap to count`));
       $('#countn').hidden = !n; $('#countn').textContent = n;
-      opener.setAttribute('aria-label', `गिनती Count${n ? `, ${n}` : ''}`);
+      opener.setAttribute('aria-label', T('गिनती', 'Count') + (n ? `, ${n}` : ''));
     });
 
     fav.addEventListener('click', () => save(id, !get('favs', id)));
@@ -278,15 +289,15 @@ if (lyrics) {
   if (new URLSearchParams(location.search).get('list') === 'saved' && line0.includes(id)) index().then(({ items }) => {
     const by = new Map(items.map(i => [i.id, i])), line = line0.map(x => by.get(x)).filter(Boolean), at = line.findIndex(i => i.id === id);
     if (at < 0) return;
-    const back = $('.back'); back.href = '/saved/'; back.textContent = `पसंदीदा ${at + 1}/${line.length}`;
-    const step = (i, cls, hi, en) => { const a = el('a', cls), s = el('small', '', hi + ' '); s.append(el('span', '', en)); a.href = `${i.u}?list=saved`; a.append(s, i.h); return a; };
-    const end = el('p', 'done', 'पाठ सम्पन्न हुआ 🙏 '); end.append(el('span', '', 'You have read all your saved prayers.'));
-    $('.steps').replaceChildren(...(line[at - 1] ? [step(line[at - 1], 'prev', '← पिछला', 'Previous')] : []), line[at + 1] ? step(line[at + 1], 'next', 'अगला →', 'Next') : end);
+    const back = $('.back'); back.href = '/saved/'; back.replaceChildren(L(`पसंदीदा ${at + 1}/${line.length}`, `Saved ${at + 1}/${line.length}`));
+    const step = (i, cls, hi, en) => { const a = el('a', cls), s = el('small', '', L(hi, en)); a.href = `${i.u}?list=saved`; a.append(s, i.h); return a; };
+    const end = el('p', 'done', L('पाठ सम्पन्न हुआ 🙏', 'You have read all your saved prayers 🙏'));
+    $('.steps').replaceChildren(...(line[at - 1] ? [step(line[at - 1], 'prev', '← पिछला', '← Previous')] : []), line[at + 1] ? step(line[at + 1], 'next', 'अगला →', 'Next →') : end);
     // The small ‹ › buttons at the top follow the same order (the swipe reads the links above)
     for (const [k, i] of [['prev', line[at - 1]], ['next', line[at + 1]]]) {
       const old = $(`[data-hop="${k}"]`), a = el(i ? 'a' : 'span', i ? 'icon' : 'icon off');
       a.dataset.hop = k; a.dataset.say = old.dataset.say; a.innerHTML = old.innerHTML;
-      if (i) { a.href = `${i.u}?list=saved`; a.setAttribute('aria-label', `${old.dataset.say}: ${i.h}`); a.title = i.e; } else a.setAttribute('aria-hidden', 'true');
+      if (i) { a.href = `${i.u}?list=saved`; a.setAttribute('aria-label', `${old.dataset.say}: ${i.h}`); a.title = T(i.h, i.e); } else a.setAttribute('aria-hidden', 'true');
       old.replaceWith(a);
     }
   });
@@ -316,10 +327,10 @@ if (lyrics) {
   };
   const mark = row => { $$('.lyrics .now').forEach(x => x.classList.remove('now')); row?.classList.add('now'); };
   const follow = () => { const row = parts[part]?.row; mark(row); row?.scrollIntoView({ block: 'center' }); };
-  const say = text => { note.textContent = text; note.hidden = !text; };
+  const say = text => { note.replaceChildren(text || ''); note.hidden = !text; };
   const paintSpeak = on => {
     speaking = on; body.classList.toggle('speaking', on);
-    speak.setAttribute('aria-pressed', on); speak.querySelector('span').textContent = on ? 'Pause' : 'Listen';
+    speak.setAttribute('aria-pressed', on); speak.querySelector('span').replaceChildren(on ? L('रोकें', 'Pause') : L('सुनें', 'Listen'));
   };
   const hush = (again = false) => {
     clearTimeout(late); clearTimeout(slow);
@@ -335,11 +346,11 @@ if (lyrics) {
     const p = parts[part];
     if (!p) return hush(true);
     const { none, voice } = voiceFor(p.lang);
-    if (none) { hush(true); return say('इस डिवाइस में हिन्दी आवाज़ नहीं है। This device has no Hindi voice. Add Hindi in its text-to-speech settings.'); }
+    if (none) { hush(true); return say(L('इस डिवाइस में हिन्दी आवाज़ नहीं है। इसकी text-to-speech सेटिंग में हिन्दी जोड़ें।', 'This device has no Hindi voice. Add Hindi in its text-to-speech settings.')); }
     const u = utter = new SpeechSynthesisUtterance(p.text);
     u.lang = p.lang; u.rate = 0.85 * rate; if (voice) u.voice = voice;
     u.onend = () => { if (utter === u) { part++; speakNext(); } };
-    u.onerror = () => { if (utter === u) { hush(); say('आवाज़ नहीं चल सकी। The voice could not play. Please tap Listen again.'); } };
+    u.onerror = () => { if (utter === u) { hush(); say(L('आवाज़ नहीं चल सकी। कृपया फिर से सुनें दबाएँ।', 'The voice could not play. Please tap Listen again.')); } };
     clearTimeout(late); late = setTimeout(u.onerror, 8000); // some voices never start and give no error
     u.onstart = () => { if (utter === u) clearTimeout(late); };
     follow();
@@ -350,7 +361,7 @@ if (lyrics) {
     if (!speaking || !tape) return;
     const line = parts[part]?.line;
     clearTimeout(late); clearTimeout(slow); player.pause(); player.removeAttribute('src'); loaded = undefined;
-    if (!synth) { hush(true); return say('आवाज़ नहीं चल सकी। The voice could not play. Please check the internet and tap Listen again.'); }
+    if (!synth) { hush(true); return say(L('आवाज़ नहीं चल सकी। इंटरनेट देखकर फिर से सुनें दबाएँ।', 'The voice could not play. Please check the internet and tap Listen again.')); }
     say(''); parts = collect(true); part = Math.max(0, parts.findIndex(p => p.line === line));
     speakNext();
   };
@@ -373,7 +384,7 @@ if (lyrics) {
   });
   player.addEventListener('waiting', () => {
     if (!speaking || !tape) return;
-    clearTimeout(slow); slow = setTimeout(() => say('आवाज़ आ रही है… Loading the voice…'), 700);
+    clearTimeout(slow); slow = setTimeout(() => say(L('आवाज़ आ रही है…', 'Loading the voice…')), 700);
     clearTimeout(late); late = setTimeout(useDevice, 10000);
   });
   player.addEventListener('timeupdate', () => {
@@ -392,7 +403,7 @@ if (lyrics) {
   const song = $('#song');
   let loopStop = () => {};
   if (song) {
-    const u = song.getAttribute('src'), say = text => { const p = $('#songnote'); p.textContent = text; p.hidden = !text; };
+    const u = song.getAttribute('src'), say = text => { const p = $('#songnote'); p.replaceChildren(text || ''); p.hidden = !text; };
     let copy = !window.caches;
     if (window.caches) caches.open(bhakti.CACHE).then(c => c.match(u)).then(async r => {
       if (!r) return;
@@ -405,7 +416,8 @@ if (lyrics) {
     });
     // Someone who listens for a while gets a copy, to hear it later without internet
     song.addEventListener('timeupdate', () => { if (!copy && song.currentTime > 15) { copy = true; keep([u]).catch(() => {}); } });
-    song.addEventListener('error', () => say('यह नहीं चल सका। This could not play. Please check the internet and open the page again.'));
+    const failed = () => say(L('यह नहीं चल सका। इंटरनेट देखकर पेज फिर से खोलें।', 'This could not play. Please check the internet and open the page again.'));
+    song.addEventListener('error', failed);
 
     // A sound that repeats: the file is one round and then its first second again, so the round can start over without a break.
     // Web Audio repeats it exactly; a plain player would stop for a moment at the end of the file.
@@ -415,7 +427,7 @@ if (lyrics) {
       let ctx, buf, src, on = false, busy = false;
       const paint = () => {
         btn.setAttribute('aria-pressed', on);
-        btn.innerHTML = on ? '❚❚ रोकें <span lang="en">Pause</span>' : '▶ चलाएँ <span lang="en">Play</span>';
+        btn.replaceChildren(on ? '❚❚ ' : '▶ ', on ? L('रोकें', 'Pause') : L('चलाएँ', 'Play'));
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = on ? 'playing' : 'paused';
       };
       loopStop = () => { if (!on) return; on = false; ctx.suspend(); paint(); };
@@ -426,7 +438,7 @@ if (lyrics) {
           try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} // like the plain player: plays with the silent switch on
           ctx ||= new AC();
           if (!buf) {
-            const slow = setTimeout(() => say('आवाज़ आ रही है… Loading…'), 500);
+            const slow = setTimeout(() => say(L('आवाज़ आ रही है…', 'Loading…')), 500);
             const r = (window.caches && await caches.match(u)) || await fetch(u);
             if (!r.ok) throw new Error(r.status);
             buf = await ctx.decodeAudioData(await r.arrayBuffer());
@@ -444,7 +456,7 @@ if (lyrics) {
             navigator.mediaSession.setActionHandler('play', start);
             navigator.mediaSession.setActionHandler('pause', loopStop);
           }
-        } catch { say('यह नहीं चल सका। This could not play. Please check the internet and open the page again.'); }
+        } catch { failed(); }
         busy = false;
       };
       btn.addEventListener('click', () => on ? loopStop() : start());
@@ -466,7 +478,7 @@ if (lyrics) {
   });
   if (synth || Object.keys(tapes).length) {
     speak.hidden = false; synth?.getVoices(); // the first call makes the browser load its voices
-    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: document.title.split(' | ')[0], artist: 'भक्ति संग्रह' });
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: document.title.split(' | ')[0], artist: T('भक्ति संग्रह', 'BhaktiSangrah') });
     if (window.caches) caches.open(bhakti.CACHE).then(async c => { // recordings heard before are ready without internet
       for (const [k, t] of Object.entries(tapes)) { const r = await c.match(t.u); if (r) kept[k] = URL.createObjectURL(await r.blob()); }
     }).catch(() => {});
@@ -484,7 +496,7 @@ if (lyrics) {
   const play = $('#play');
   let on = false, prev, rest = 0;
   const stop = () => { on = false; paintPlay(); };
-  const paintPlay = () => { play.setAttribute('aria-pressed', on); body.classList.toggle('scrolling', on); play.querySelector('span').textContent = on ? 'Pause' : 'Auto-scroll'; play.querySelector('b').textContent = on ? '❚❚' : '▶'; };
+  const paintPlay = () => { play.setAttribute('aria-pressed', on); body.classList.toggle('scrolling', on); play.querySelector('span').replaceChildren(on ? L('रोकें', 'Pause') : L('स्क्रॉल', 'Auto-scroll')); play.querySelector('b').textContent = on ? '❚❚' : '▶'; };
   const tick = now => {
     if (!on) return;
     rest += Math.min(100, now - (prev ?? now)) / 1000 * (6 + num('speed') * 7); prev = now;
@@ -558,15 +570,15 @@ if (bead) {
   bead.addEventListener('touchend', e => { e.preventDefault(); ready(); }, { passive: false });
   bead.addEventListener('click', e => { ready(); if (!e.detail) tap(); }); // Enter or Space on the keyboard
   $('#japless').addEventListener('click', () => put(count() - 1));
-  $('#japreset').addEventListener('click', () => { if (count() && confirm('गिनती 0 करें? Reset the count to 0?')) put(0); });
+  $('#japreset').addEventListener('click', () => { if (count() && confirm(T('गिनती 0 करें?', 'Reset the count to 0?'))) put(0); });
   keepAwake();
   document.addEventListener('visibilitychange', keepAwake);
   painters.push(() => {
     const n = count(), s = size(), malas = Math.floor(n / s), at = n % s;
     $('#japcount').textContent = n.toLocaleString('en-IN');
     bead.style.setProperty('--p', at / s);
-    bead.setAttribute('aria-label', `${n}. छूकर गिनें Tap to count`);
-    $('#japinfo').textContent = `माला ${malas} · ${at} / ${s}` + (malas ? ` (${malas} ${malas === 1 ? 'mala' : 'malas'} done)` : '');
+    bead.setAttribute('aria-label', T(`${n}. छूकर गिनें`, `${n}. Tap to count`));
+    $('#japinfo').replaceChildren(L(`${at} / ${s}` + (malas ? ` · ${malas} माला पूरी` : ''), `${at} / ${s}` + (malas ? ` · ${malas} ${malas === 1 ? 'mala' : 'malas'} done` : '')));
   });
 }
 
@@ -594,17 +606,18 @@ const askedAt = Date.now();
 $('#ask')?.addEventListener('submit', async e => {
   e.preventDefault();
   const note = $('#ask-note'), btn = $('#ask button'), name = $('#askname').value.trim(), link = $('#asklink').value.trim();
-  if (!name && !link) { note.textContent = 'नाम या लिंक लिखें। Please write a name or a link.'; return $('#askname').focus(); }
-  btn.disabled = true; note.textContent = 'भेज रहे हैं… Sending…';
+  if (!name && !link) { note.replaceChildren(L('नाम या लिंक लिखें।', 'Please write a name or a link.')); return $('#askname').focus(); }
+  btn.disabled = true; note.replaceChildren(L('भेज रहे हैं…', 'Sending…'));
   try {
     const r = await fetch('/api/ask/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, link, website: $('#askweb').value, ms: Date.now() - askedAt }) });
     const d = await r.json().catch(() => ({}));
     // Until the token is set in Vercel, GitHub's own form takes it (the project is public, so any GitHub account can send)
     if (r.status === 503 || r.status === 404) return void (location.href = `https://github.com/Ritish-Jain/BhaktiSangrah/issues/new?title=${encodeURIComponent('Add prayer: ' + (name || link))}&body=${encodeURIComponent(`Name: ${name || '-'}\nLink: ${link || '-'}\n`)}`);
     if (!r.ok) throw new Error(d.msg || 'Could not send now. Please try again later.');
-    e.target.reset(); note.textContent = 'धन्यवाद, भेज दिया। Thank you, it is sent. We will add it soon.';
+    e.target.reset(); note.replaceChildren(L('धन्यवाद, भेज दिया। हम जल्द ही इसे जोड़ेंगे।', 'Thank you, it is sent. We will add it soon.'));
   } catch (err) {
-    note.textContent = `नहीं भेजा जा सका। ${navigator.onLine === false ? 'You are offline. Please try again with internet.' : err.message || 'Please try again later.'}`;
+    const off = navigator.onLine === false;
+    note.replaceChildren(L(`नहीं भेजा जा सका। ${off ? 'आप ऑफ़लाइन हैं, इंटरनेट के साथ फिर कोशिश करें।' : 'कृपया बाद में फिर कोशिश करें।'}`, `Could not send. ${off ? 'You are offline. Please try again with internet.' : err.message || 'Please try again later.'}`));
   } finally { btn.disabled = false; }
 });
 
@@ -629,14 +642,14 @@ if ('serviceWorker' in navigator) {
 const saveAll = $('#saveall');
 saveAll?.addEventListener('click', async () => {
   const out = $('#saveall-note');
-  if (!window.caches) { out.textContent = 'This needs a secure (https) address.'; return; }
-  saveAll.disabled = true; out.textContent = 'Saving…';
+  if (!window.caches) { out.replaceChildren(L('इसके लिए सुरक्षित (https) पता चाहिए।', 'This needs a secure (https) address.')); return; }
+  saveAll.disabled = true; out.replaceChildren(L('रख रहे हैं…', 'Saving…'));
   try {
     const { items } = await index();
     const n = await keep(items.map(i => i.u));
     await keep(['/', '/library/', '/jap/', '/saved/', '/recent/', '/settings/', '/index.json', ...await icons()]);
-    out.textContent = `${n} prayers can now be read without internet on this device.`;
-  } catch { out.textContent = 'Could not save everything. Check the internet connection and try again.'; }
+    out.replaceChildren(L(`अब ${n} पाठ इस डिवाइस पर बिना इंटरनेट पढ़े जा सकते हैं।`, `${n} prayers can now be read without internet on this device.`));
+  } catch { out.replaceChildren(L('सब कुछ नहीं रखा जा सका। इंटरनेट देखकर फिर कोशिश करें।', 'Could not save everything. Check the internet connection and try again.')); }
   saveAll.disabled = false;
 });
 const offBox = $('#offlinelist');

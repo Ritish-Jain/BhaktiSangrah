@@ -157,7 +157,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   }
   write('/404.html', v.page({ title: `Page not found | ${v.SITE.en}`, body: v.notFound(), noindex: true }));
   write('/index.json', JSON.stringify({
-    items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, a: i.youtube.length > 0 || !!i.song,
+    items: items.map(i => ({ id: i.id, u: v.itemUrl(i), h: i.title_hi, e: i.title_en, m: v.initial(i.god_hi), c: i.color, p: i.icon, y: i.type_hi, ye: i.type_en, a: i.youtube.length > 0 || !!i.song,
       x: [i.god_hi, i.god_en, i.type_hi, i.type_en, i.author, i.tags, i.language, i.lyrics_hi, i.lyrics_en, ...i.changes.flatMap(c => [c.old, c.oldEn])].join(' ').replace(/\s+/g, ' '),
       n: i.meaning.flatMap(m => m.lines.map(l => l.text)) })), // the meaning, line by line, so a search can show the line it found
   }));

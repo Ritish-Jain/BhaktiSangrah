@@ -46,10 +46,8 @@ svg { display: block; flex: none; }
 
 section.wrap { margin-top: 2.5rem; }
 section h2 { font: 400 1.5rem/1.4 var(--read); padding-bottom: .35rem; border-bottom: 4px double var(--gold); }
-section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3rem; }
 .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; margin-top: 1rem; }
 .types a { display: block; padding: .6rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; font: 400 1.3rem/1.5 var(--read); }
-.types span { display: block; font: 400 1rem/1.4 var(--ui); color: var(--muted); }
 .types a:hover { border-color: var(--accent); }
 .emblem { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; color: #fff; background: var(--god); font: 400 1.25rem/1 var(--read); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold); }
 .emblem img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
@@ -97,7 +95,7 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on); }
 .seg button:focus-visible { outline-offset: -4px; }
 .pref { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; }
-.pref output { color: var(--muted); margin-left: .4rem; }
+.pref output { color: var(--muted); margin-left: .6rem; }
 .pref input { width: 1.5rem; height: 1.5rem; accent-color: var(--accent); flex: none; }
 .themes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding-block: .6rem; }
 .themes button { min-height: 48px; background: var(--bg); color: var(--ink); border: 1px solid var(--gold); border-radius: 8px; }
@@ -131,7 +129,6 @@ section h2 span { font: 400 1rem var(--ui); color: var(--muted); margin-left: .3
 .steps small { font: 400 1rem var(--ui); color: var(--accent); }
 .next { grid-column: 2; text-align: right; }
 .done { grid-column: 1 / -1; padding-block: 1rem; text-align: center; font: 400 1.4rem/1.5 var(--read); color: var(--accent); }
-.done span { display: block; font: 400 1.0625rem var(--ui); color: var(--muted); }
 .controls { position: fixed; inset: auto 0 0; z-index: 2; background: var(--surface); border-top: 1px solid var(--gold); padding-bottom: env(safe-area-inset-bottom); }
 .controls .wrap { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 62px; }
 .controls .wrap > button { min-height: 46px; padding: .2rem .75rem; background: none; border: 0; border-radius: 8px; color: var(--accent); white-space: nowrap; }
@@ -228,6 +225,8 @@ html:has(#bead), html:has(#bead) body { touch-action: manipulation; } /* no zoom
 .videos li a { display: inline-block; padding-block: .6rem; }
 .meaning .vid { margin-top: .4rem; }
 .meaning .vid a { display: inline-block; padding-block: .7rem; font-size: .95rem; }
-.lyrics .meaning .vid [lang="en"] { display: inline; padding: 0; text-indent: 0; font-size: inherit; color: inherit; }
+.lyrics .meaning .vid span { display: inline; padding: 0; text-indent: 0; font-size: inherit; color: inherit; }
 body.reader .foot { padding-bottom: 6rem; }
 .foot p + p { margin-top: .5rem; }
+/* The chosen language for the site's own words (Settings): the other one is hidden */
+:root:not([data-ui="hi"]) .l-hi, [data-ui="hi"] .l-en { display: none !important; }
